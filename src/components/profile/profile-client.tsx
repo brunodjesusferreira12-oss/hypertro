@@ -33,6 +33,7 @@ import {
   updateProfileAction,
   updateSettingsAction
 } from "@/app/actions";
+import { applyUserTheme } from "@/components/layout/theme-controller";
 import { Button, Card, Field, Input, Select } from "@/components/ui";
 import {
   bodyMeasurementSchema,
@@ -195,7 +196,10 @@ export function ProfileClient({
     startTransition(async () => {
       const result = await updateSettingsAction(values);
       setMessage(result.message);
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        applyUserTheme(values.theme);
+        router.refresh();
+      }
     });
   }
 
@@ -296,7 +300,7 @@ export function ProfileClient({
         <InfoRow icon={<Ruler />} label="Unidades" value={`${settings.weight_unit}, ${settings.length_unit}`} href="#configuracoes" />
         <InfoRow icon={<Bell />} label="Lembretes" value={settings.reminders_enabled ? "Ativos" : "Desativados"} href="#configuracoes" />
         <InfoRow icon={<Bell />} label="Notificações" value={settings.notifications_enabled ? "Ativas" : "Desativadas"} href="#configuracoes" />
-        <InfoRow icon={<Moon />} label="Tema" value={settings.theme === "dark" ? "Escuro" : settings.theme} href="#configuracoes" />
+        <InfoRow icon={<Moon />} label="Tema" value={formatTheme(settings.theme)} href="#configuracoes" />
       </Card>
 
       <Card>
@@ -479,6 +483,16 @@ function getStravaStatusMessage(status: string | null) {
   };
 
   return status ? messages[status] || null : null;
+}
+
+function formatTheme(theme: UserSettings["theme"]) {
+  const labels = {
+    dark: "Escuro",
+    light: "Claro",
+    system: "Sistema"
+  };
+
+  return labels[theme];
 }
 
 function InfoRow({
