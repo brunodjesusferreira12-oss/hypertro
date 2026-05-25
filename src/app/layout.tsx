@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Hypertro",
-    statusBarStyle: "black-translucent"
+    statusBarStyle: "black"
   },
   icons: {
     icon: "/icon.svg",

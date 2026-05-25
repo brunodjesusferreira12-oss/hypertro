@@ -27,7 +27,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={cn("mx-auto min-h-screen w-full", isTrainingSession ? "max-w-md" : "max-w-5xl")}>
-      <main className={cn("min-h-screen px-3.5 pt-4", isTrainingSession ? "pb-0" : "pb-28 sm:px-5 lg:px-7")}>{children}</main>
+      <main className={cn("min-h-screen px-3.5 pt-[max(1rem,env(safe-area-inset-top))]", isTrainingSession ? "pb-0" : "pb-28 sm:px-5 lg:px-7")}>{children}</main>
 
       {open && !isTrainingSession ? (
         <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4">

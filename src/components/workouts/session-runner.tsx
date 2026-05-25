@@ -154,8 +154,8 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   const subtitle = workout.objective ? `Treino • ${workout.objective}` : "Treino • Hypertro";
 
   return (
-    <div className="-mx-3.5 min-h-dvh overscroll-y-contain bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[13.5rem]">
-      <header className="grid gap-5 pt-5">
+    <div className="-mx-3.5 min-h-dvh overscroll-y-contain bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[13.5rem] pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="grid gap-5">
         <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
           <button onClick={() => router.back()} className="grid size-11 place-items-center rounded-2xl text-white">
             <ChevronLeft size={34} strokeWidth={2.7} />

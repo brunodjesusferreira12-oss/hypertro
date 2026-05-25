@@ -14,7 +14,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-5 pb-5 pt-4">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-5 pb-5 pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="absolute inset-0 -z-10">
         <img src={demoImages.hero} alt="" className="h-[54%] w-full object-cover opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-[#05090c]/72 to-[#05090c]" />
