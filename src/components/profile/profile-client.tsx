@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { ChangeEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -10,6 +12,7 @@ import {
   ChevronRight,
   Dumbbell,
   Flame,
+  Loader2,
   LogOut,
   Moon,
   Ruler,
@@ -54,7 +57,10 @@ export function ProfileClient({
   measurements: BodyMeasurement[];
 }) {
   const router = useRouter();
+  const fallbackAvatarUrl = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=260&q=80";
   const [message, setMessage] = useState<string | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState(profile.avatar_url || fallbackAvatarUrl);
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const [isPending, startTransition] = useTransition();
   const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0) || 38 * 3600 + 45 * 60;
   const workoutsDone = sessions.length || 58;
@@ -78,7 +84,6 @@ export function ProfileClient({
       main_goal: profile.main_goal || "Ganhar massa muscular"
     }
   });
-
   const settingsForm = useForm<SettingsFormValues, unknown, SettingsInput>({
     resolver: zodResolver(settingsSchema),
     defaultValues: settings
@@ -106,6 +111,71 @@ export function ProfileClient({
       setMessage(result.message);
       if (result.ok) router.refresh();
     });
+  }
+
+  async function handleAvatarUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setMessage("Escolha um arquivo de imagem valido.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("A imagem precisa ter no maximo 5MB.");
+      return;
+    }
+
+    setIsAvatarUploading(true);
+    setMessage(null);
+
+    try {
+      const supabase = createClient();
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        setMessage("Sessao expirada. Entre novamente.");
+        return;
+      }
+
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600",
+        upsert: true
+      });
+
+      if (uploadError) {
+        setMessage("Nao consegui enviar a foto. Verifique se o bucket avatars foi criado no Supabase.");
+        return;
+      }
+
+      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+      const publicUrl = `${data.publicUrl}?v=${Date.now()}`;
+      profileForm.setValue("avatar_url", publicUrl, { shouldDirty: true, shouldValidate: true });
+      setAvatarPreviewUrl(publicUrl);
+      const parsedProfile = profileSchema.safeParse({
+        ...profileForm.getValues(),
+        avatar_url: publicUrl
+      });
+
+      if (!parsedProfile.success) {
+        setMessage("Revise os dados do perfil antes de salvar a foto.");
+        return;
+      }
+
+      const result = await updateProfileAction(parsedProfile.data);
+
+      setMessage(result.message);
+      if (result.ok) router.refresh();
+    } finally {
+      setIsAvatarUploading(false);
+    }
   }
 
   function submitSettings(values: SettingsInput) {
@@ -144,16 +214,23 @@ export function ProfileClient({
       </header>
 
       <Card className="flex items-center gap-3">
-        <div className="relative">
+        <label className="group relative shrink-0 cursor-pointer" aria-label="Trocar foto de perfil">
           <img
-            src={profile.avatar_url || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=260&q=80"}
+            src={avatarPreviewUrl}
             alt={profile.full_name || "Perfil"}
-            className="size-20 rounded-full object-cover"
+            className="size-20 rounded-full object-cover ring-1 ring-white/10 transition group-hover:ring-[var(--primary)]"
           />
           <span className="absolute bottom-0.5 right-0.5 grid size-8 place-items-center rounded-full bg-[var(--primary)] text-black">
-            <Camera size={15} />
+            {isAvatarUploading ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />}
           </span>
-        </div>
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={isAvatarUploading}
+            onChange={handleAvatarUpload}
+          />
+        </label>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-xl font-black">{profile.full_name}</h2>
@@ -166,7 +243,6 @@ export function ProfileClient({
             <CalendarDays size={17} /> Membro desde {formatDate(profile.created_at)}
           </p>
         </div>
-        <ChevronRight />
       </Card>
 
       <Card>
@@ -182,7 +258,9 @@ export function ProfileClient({
       <Card>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-black">Estatísticas gerais</h2>
-          <span className="text-sm font-black text-[var(--primary)]">Ver todas</span>
+          <Link href="/statistics" className="text-sm font-black text-[var(--primary)]">
+            Ver todas
+          </Link>
         </div>
         <InfoRow icon={<Weight />} label="Peso atual" value={`${profile.current_weight_kg || 78.3} kg`} />
         <InfoRow icon={<Ruler />} label="Altura" value={`${((profile.height_cm || 178) / 100).toFixed(2).replace(".", ",")} m`} />
@@ -194,15 +272,15 @@ export function ProfileClient({
 
       <Card>
         <h2 className="mb-4 text-lg font-black">Preferências</h2>
-        <InfoRow icon={<Ruler />} label="Unidades" value={`${settings.weight_unit}, ${settings.length_unit}`} />
-        <InfoRow icon={<Bell />} label="Lembretes" value={settings.reminders_enabled ? "Ativos" : "Desativados"} />
-        <InfoRow icon={<Bell />} label="Notificações" value={settings.notifications_enabled ? "Ativas" : "Desativadas"} />
-        <InfoRow icon={<Moon />} label="Tema" value={settings.theme === "dark" ? "Escuro" : settings.theme} />
+        <InfoRow icon={<Ruler />} label="Unidades" value={`${settings.weight_unit}, ${settings.length_unit}`} href="#configuracoes" />
+        <InfoRow icon={<Bell />} label="Lembretes" value={settings.reminders_enabled ? "Ativos" : "Desativados"} href="#configuracoes" />
+        <InfoRow icon={<Bell />} label="Notificações" value={settings.notifications_enabled ? "Ativas" : "Desativadas"} href="#configuracoes" />
+        <InfoRow icon={<Moon />} label="Tema" value={settings.theme === "dark" ? "Escuro" : settings.theme} href="#configuracoes" />
       </Card>
 
       <Card>
         <h2 className="mb-4 text-lg font-black">Conta</h2>
-        <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, e-mail e foto" />
+        <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, medidas e foto" href="#editar-perfil" />
         <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
         <InfoRow icon={<Star />} label="Planos" value="Pro" highlight />
         <button onClick={logout} className="flex w-full items-center gap-3 border-t border-white/10 py-3 text-left font-bold text-red-400">
@@ -212,14 +290,11 @@ export function ProfileClient({
 
       {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-xs text-[var(--muted)]">{message}</p> : null}
 
-      <Card className="grid gap-3">
+      <Card id="editar-perfil" className="grid scroll-mt-24 gap-3">
         <h2 className="text-lg font-black">Editar perfil</h2>
         <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-3">
           <Field label="Nome" error={profileForm.formState.errors.full_name?.message}>
             <Input {...profileForm.register("full_name")} />
-          </Field>
-          <Field label="Foto (URL)">
-            <Input {...profileForm.register("avatar_url")} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Altura (cm)">
@@ -263,7 +338,7 @@ export function ProfileClient({
         </form>
       </Card>
 
-      <Card className="grid gap-3">
+      <Card id="configuracoes" className="grid scroll-mt-24 gap-3">
         <h2 className="text-lg font-black">Configurações</h2>
         <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
@@ -322,19 +397,33 @@ function InfoRow({
   icon,
   label,
   value,
-  highlight
+  highlight,
+  href
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   highlight?: boolean;
+  href?: string;
 }) {
-  return (
-    <div className="flex items-center gap-3 border-t border-white/10 py-3 first:border-t-0">
+  const content = (
+    <>
       <span className="text-[var(--primary)]">{icon}</span>
       <span className="min-w-0 flex-1 text-[var(--muted)]">{label}</span>
-      <strong className={highlight ? "text-[var(--primary)]" : "text-white"}>{value}</strong>
-      <ChevronRight size={18} />
-    </div>
+      <strong className={highlight ? "shrink-0 text-right text-[var(--primary)]" : "shrink-0 text-right text-white"}>{value}</strong>
+      {href ? <ChevronRight size={18} className="shrink-0 text-white" /> : null}
+    </>
   );
+  const className =
+    "flex items-center gap-3 border-t border-white/10 py-3 first:border-t-0 text-sm transition";
+
+  if (href) {
+    return (
+      <Link href={href} className={`${className} rounded-xl hover:bg-white/5`}>
+        {content}
+      </Link>
+    );
+  }
+
+  return <div className={className}>{content}</div>;
 }

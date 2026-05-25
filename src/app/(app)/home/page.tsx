@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Menu, Play, Target, TrendingUp } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Play, Target, TrendingUp } from "lucide-react";
+import { SideMenu } from "@/components/layout/side-menu";
 import { Card, Metric, SectionTitle } from "@/components/ui";
 import { demoImages, getAuthenticatedUser, getHomeData } from "@/lib/data";
 import { estimateKcal, formatMinutes, getGoalProgress, weekDays } from "@/lib/utils";
@@ -36,9 +37,11 @@ export default async function HomePage() {
   return (
     <div className="grid gap-4">
       <header className="flex items-center justify-between gap-3">
-        <button className="grid size-10 place-items-center rounded-xl text-white">
-          <Menu size={27} />
-        </button>
+        <SideMenu
+          profileName={data.profile.full_name || firstName}
+          email={user.email || ""}
+          avatarUrl={data.profile.avatar_url || demoImages.avatar}
+        />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[1.35rem] font-black leading-tight tracking-tight">Bom dia, {firstName}!</h1>
           <p className="text-sm text-[var(--muted)]">Foque hoje, colha amanha.</p>
