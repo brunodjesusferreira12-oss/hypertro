@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import type { ChangeEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Activity,
   Bell,
   CalendarDays,
   Camera,
@@ -13,6 +14,7 @@ import {
   Dumbbell,
   Flame,
   Loader2,
+  Link2,
   LogOut,
   Moon,
   Ruler,
@@ -20,11 +22,17 @@ import {
   Star,
   Target,
   Timer,
+  Unlink,
   UserRound,
   Weight
 } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { addBodyMeasurementAction, updateProfileAction, updateSettingsAction } from "@/app/actions";
+import {
+  addBodyMeasurementAction,
+  disconnectConnectedAccountAction,
+  updateProfileAction,
+  updateSettingsAction
+} from "@/app/actions";
 import { Button, Card, Field, Input, Select } from "@/components/ui";
 import {
   bodyMeasurementSchema,
@@ -38,7 +46,7 @@ import {
   type SettingsInput
 } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/browser";
-import type { BodyMeasurement, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
+import type { BodyMeasurement, ConnectedAccount, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
 import { formatDate, formatMinutes } from "@/lib/utils";
 
 export function ProfileClient({
@@ -47,7 +55,8 @@ export function ProfileClient({
   settings,
   sessions,
   goals,
-  measurements
+  measurements,
+  connectedAccounts
 }: {
   profile: Profile;
   email: string;
@@ -55,8 +64,10 @@ export function ProfileClient({
   sessions: WorkoutSession[];
   goals: Goal[];
   measurements: BodyMeasurement[];
+  connectedAccounts: ConnectedAccount[];
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const fallbackAvatarUrl = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=260&q=80";
   const [message, setMessage] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState(profile.avatar_url || fallbackAvatarUrl);
@@ -71,6 +82,8 @@ export function ProfileClient({
       ? (profile.current_weight_kg / Math.pow(profile.height_cm / 100, 2)).toFixed(1)
       : "24.7";
   const mainGoal = goals[0]?.title || profile.main_goal || "Ganhar massa muscular";
+  const stravaAccount = connectedAccounts.find((account) => account.provider === "strava");
+  const stravaMessage = getStravaStatusMessage(searchParams.get("strava"));
 
   const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
     resolver: zodResolver(profileSchema),
@@ -186,6 +199,14 @@ export function ProfileClient({
     });
   }
 
+  function disconnectStrava() {
+    startTransition(async () => {
+      const result = await disconnectConnectedAccountAction("strava");
+      setMessage(result.message);
+      if (result.ok) router.refresh();
+    });
+  }
+
   function submitMeasurement(values: BodyMeasurementInput) {
     startTransition(async () => {
       const result = await addBodyMeasurementAction(values);
@@ -279,6 +300,57 @@ export function ProfileClient({
       </Card>
 
       <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-black">Conexões</h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">Sincronize cardio e atividades externas.</p>
+          </div>
+          <span className="rounded-full border border-[rgba(125,224,71,0.28)] bg-[rgba(125,224,71,0.12)] px-3 py-1 text-[11px] font-black text-[var(--primary)]">
+            Beta
+          </span>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-black/15 p-3">
+          <div className="flex items-start gap-3">
+            <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#fc4c02]/15 text-[#fc4c02]">
+              <Activity size={24} strokeWidth={2.8} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-black">Strava</h3>
+                <span className={stravaAccount ? "text-xs font-black text-[var(--primary)]" : "text-xs font-bold text-[var(--muted)]"}>
+                  {stravaAccount ? "Conectado" : "Desconectado"}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
+                {stravaAccount
+                  ? `Conta vinculada${stravaAccount.display_name ? `: ${stravaAccount.display_name}` : ""}.`
+                  : "Conecte para preparar importação de corrida, bike e cardio nas estatísticas."}
+              </p>
+              <div className="mt-3 flex gap-2">
+                {stravaAccount ? (
+                  <button
+                    type="button"
+                    onClick={disconnectStrava}
+                    disabled={isPending}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-black text-white transition hover:bg-white/10 disabled:opacity-60"
+                  >
+                    <Unlink size={16} /> Desconectar
+                  </button>
+                ) : (
+                  <Link
+                    href="/api/strava/connect"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
+                  >
+                    <Link2 size={16} /> Conectar Strava
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <Card>
         <h2 className="mb-4 text-lg font-black">Conta</h2>
         <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, medidas e foto" href="#editar-perfil" />
         <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
@@ -288,7 +360,11 @@ export function ProfileClient({
         </button>
       </Card>
 
-      {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-xs text-[var(--muted)]">{message}</p> : null}
+      {message || stravaMessage ? (
+        <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-xs text-[var(--muted)]">
+          {message || stravaMessage}
+        </p>
+      ) : null}
 
       <Card id="editar-perfil" className="grid scroll-mt-24 gap-3">
         <h2 className="text-lg font-black">Editar perfil</h2>
@@ -391,6 +467,18 @@ function ProfileMetric({ icon, value, label }: { icon: React.ReactNode; value: s
       <span className="text-xs text-[var(--muted)]">{label}</span>
     </div>
   );
+}
+
+function getStravaStatusMessage(status: string | null) {
+  const messages: Record<string, string> = {
+    connected: "Strava conectado com sucesso.",
+    invalid_state: "Nao foi possivel validar a conexao com o Strava. Tente novamente.",
+    missing_config: "Configure STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET para conectar o Strava.",
+    token_error: "O Strava nao retornou uma autorizacao valida. Tente novamente.",
+    save_error: "Conexao autorizada, mas nao consegui salvar no banco. Execute o SQL de connected_accounts."
+  };
+
+  return status ? messages[status] || null : null;
 }
 
 function InfoRow({

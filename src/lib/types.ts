@@ -143,3 +143,20 @@ export type UserSettings = {
   created_at: string;
   updated_at: string;
 };
+
+export type ConnectedAccount = {
+  id: string;
+  user_id: string;
+  provider: "strava";
+  provider_user_id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  scopes: string[];
+  access_token: string | null;
+  refresh_token: string | null;
+  token_type: string | null;
+  expires_at: string | null;
+  provider_data: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};

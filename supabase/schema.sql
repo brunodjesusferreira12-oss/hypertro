@@ -227,6 +227,25 @@ create table if not exists public.user_settings (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.connected_accounts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  provider text not null check (provider in ('strava')),
+  provider_user_id text not null,
+  display_name text,
+  avatar_url text,
+  scopes text[] not null default '{}',
+  access_token text,
+  refresh_token text,
+  token_type text,
+  expires_at timestamptz,
+  provider_data jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, provider),
+  unique (provider, provider_user_id)
+);
+
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at before update on public.profiles for each row execute function public.set_updated_at();
 
@@ -254,6 +273,9 @@ create trigger set_goals_updated_at before update on public.goals for each row e
 drop trigger if exists set_user_settings_updated_at on public.user_settings;
 create trigger set_user_settings_updated_at before update on public.user_settings for each row execute function public.set_updated_at();
 
+drop trigger if exists set_connected_accounts_updated_at on public.connected_accounts;
+create trigger set_connected_accounts_updated_at before update on public.connected_accounts for each row execute function public.set_updated_at();
+
 create index if not exists profiles_user_id_idx on public.profiles(user_id);
 create index if not exists exercises_user_id_idx on public.exercises(user_id);
 create index if not exists exercises_user_muscle_idx on public.exercises(user_id, primary_muscle);
@@ -267,6 +289,7 @@ create index if not exists workout_session_sets_user_completed_idx on public.wor
 create index if not exists body_measurements_user_measured_idx on public.body_measurements(user_id, measured_at desc);
 create index if not exists goals_user_status_idx on public.goals(user_id, status);
 create index if not exists user_settings_user_id_idx on public.user_settings(user_id);
+create index if not exists connected_accounts_user_provider_idx on public.connected_accounts(user_id, provider);
 
 alter table public.profiles enable row level security;
 alter table public.exercises enable row level security;
@@ -277,6 +300,7 @@ alter table public.workout_session_sets enable row level security;
 alter table public.body_measurements enable row level security;
 alter table public.goals enable row level security;
 alter table public.user_settings enable row level security;
+alter table public.connected_accounts enable row level security;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 drop policy if exists "profiles_insert_own" on public.profiles;
@@ -314,6 +338,10 @@ drop policy if exists "user_settings_select_own" on public.user_settings;
 drop policy if exists "user_settings_insert_own" on public.user_settings;
 drop policy if exists "user_settings_update_own" on public.user_settings;
 drop policy if exists "user_settings_delete_own" on public.user_settings;
+drop policy if exists "connected_accounts_select_own" on public.connected_accounts;
+drop policy if exists "connected_accounts_insert_own" on public.connected_accounts;
+drop policy if exists "connected_accounts_update_own" on public.connected_accounts;
+drop policy if exists "connected_accounts_delete_own" on public.connected_accounts;
 
 create policy "profiles_select_own" on public.profiles for select using (auth.uid() = user_id);
 create policy "profiles_insert_own" on public.profiles for insert with check (auth.uid() = user_id);
@@ -359,6 +387,11 @@ create policy "user_settings_select_own" on public.user_settings for select usin
 create policy "user_settings_insert_own" on public.user_settings for insert with check (auth.uid() = user_id);
 create policy "user_settings_update_own" on public.user_settings for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "user_settings_delete_own" on public.user_settings for delete using (auth.uid() = user_id);
+
+create policy "connected_accounts_select_own" on public.connected_accounts for select using (auth.uid() = user_id);
+create policy "connected_accounts_insert_own" on public.connected_accounts for insert with check (auth.uid() = user_id);
+create policy "connected_accounts_update_own" on public.connected_accounts for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "connected_accounts_delete_own" on public.connected_accounts for delete using (auth.uid() = user_id);
 
 create or replace function public.handle_new_user()
 returns trigger

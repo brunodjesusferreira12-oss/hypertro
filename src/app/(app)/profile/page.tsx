@@ -1,17 +1,26 @@
 import { redirect } from "next/navigation";
 import { ProfileClient } from "@/components/profile/profile-client";
-import { ensureProfile, getAuthenticatedUser, getBodyMeasurements, getGoals, getRecentSessions, getUserSettings } from "@/lib/data";
+import {
+  ensureProfile,
+  getAuthenticatedUser,
+  getBodyMeasurements,
+  getConnectedAccounts,
+  getGoals,
+  getRecentSessions,
+  getUserSettings
+} from "@/lib/data";
 
 export default async function ProfilePage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
-  const [profile, settings, sessions, goals, measurements] = await Promise.all([
+  const [profile, settings, sessions, goals, measurements, connectedAccounts] = await Promise.all([
     ensureProfile(user),
     getUserSettings(user.id),
     getRecentSessions(user.id, 200),
     getGoals(user.id),
-    getBodyMeasurements(user.id)
+    getBodyMeasurements(user.id),
+    getConnectedAccounts(user.id)
   ]);
 
   return (
@@ -22,6 +31,7 @@ export default async function ProfilePage() {
       sessions={sessions}
       goals={goals}
       measurements={measurements}
+      connectedAccounts={connectedAccounts}
     />
   );
 }

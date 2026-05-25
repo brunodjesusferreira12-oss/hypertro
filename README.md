@@ -85,6 +85,10 @@ Configure `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+
+# Opcional: conexao Strava em Perfil > Conexoes
+STRAVA_CLIENT_ID=your-strava-client-id
+STRAVA_CLIENT_SECRET=your-strava-client-secret
 ```
 
 ## Banco de Dados
@@ -110,6 +114,13 @@ supabase/update_system_exercise_videos.sql
 ```
 
 Esse SQL preenche `video_url` com os links enviados. Links diretos do YouTube são exibidos como embed na tela de treino; links de busca do YouTube ficam como referência externa com fallback para imagem.
+
+Se o projeto já estiver criado e você quiser liberar apenas uploads de avatar e conexão Strava, execute também:
+
+```text
+supabase/avatar-storage.sql
+supabase/connected-accounts-strava.sql
+```
 
 ## Imagens Premium dos Exercícios
 
@@ -217,6 +228,7 @@ Também inclui:
 
 - Cadastro com e-mail e senha
 - Login
+- Login social com Google e Apple via Supabase OAuth
 - Logout
 - Recuperação de senha
 - Rotas protegidas
@@ -237,7 +249,7 @@ Também inclui:
 - Excluir treino
 - Selecionar exercícios
 - Definir dias da semana
-- Prescrever séries, reps, carga e descanso
+- Prescrever séries, reps e descanso
 
 ### Execução de Treino
 
@@ -274,6 +286,7 @@ Também inclui:
 - Editar nome, foto, altura, peso e meta principal
 - Registrar medidas corporais
 - Configurar unidades, notificações, lembretes e tema
+- Conectar/desconectar Strava para futuras importações de cardio
 - Sair da conta
 
 ## Verificação
@@ -309,11 +322,46 @@ O lint pode alertar sobre uso de `<img>` em alguns pontos visuais e sobre `watch
 
 1. Vá em `Authentication > Providers`.
 2. Ative `Email`.
-3. Para desenvolvimento rápido, você pode desativar confirmação de e-mail.
-4. Em produção, mantenha confirmação ativa se quiser validação por e-mail.
-5. Em `Authentication > URL Configuration`, configure:
+3. Ative `Google` e `Apple` se quiser login social.
+4. Configure as credenciais OAuth de cada provedor no Supabase.
+5. Para desenvolvimento rápido, você pode desativar confirmação de e-mail.
+6. Em produção, mantenha confirmação ativa se quiser validação por e-mail.
+7. Em `Authentication > URL Configuration`, configure:
    - Site URL: URL da Vercel depois do deploy.
    - Redirect URLs: `http://localhost:3000/**` e `https://seu-app.vercel.app/**`.
+
+O app usa o callback:
+
+```text
+https://seu-app.vercel.app/auth/callback
+```
+
+No Google/Apple, configure também a URL de callback exigida pelo Supabase para o seu projeto:
+
+```text
+https://your-project-ref.supabase.co/auth/v1/callback
+```
+
+### 3.1 Configurar Strava
+
+1. Acesse o painel de API do Strava.
+2. Crie um app.
+3. Configure o callback/redirect para:
+
+```text
+https://seu-app.vercel.app/api/strava/callback
+http://localhost:3000/api/strava/callback
+```
+
+4. Copie `Client ID` e `Client Secret`.
+5. Adicione na Vercel e no `.env.local`:
+
+```env
+STRAVA_CLIENT_ID=...
+STRAVA_CLIENT_SECRET=...
+```
+
+6. Execute `supabase/connected-accounts-strava.sql` se seu banco já existia antes dessa integração.
 
 ### 4. Pegar URL e anon key
 
@@ -354,6 +402,8 @@ Na Vercel, adicione:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 NEXT_PUBLIC_SITE_URL=https://seu-app.vercel.app
+STRAVA_CLIENT_ID=your-strava-client-id
+STRAVA_CLIENT_SECRET=your-strava-client-secret
 ```
 
 ### 8. Fazer deploy

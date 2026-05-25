@@ -422,6 +422,22 @@ export async function updateSettingsAction(input: SettingsInput): Promise<Action
   return { ok: true, message: "Preferencias salvas." };
 }
 
+export async function disconnectConnectedAccountAction(provider: "strava"): Promise<ActionResult> {
+  const { supabase, user, error } = await getSessionContext();
+  if (error || !user) return error;
+
+  const { error: deleteError } = await supabase
+    .from("connected_accounts")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("provider", provider);
+
+  if (deleteError) return { ok: false, message: deleteError.message };
+
+  revalidatePath("/profile");
+  return { ok: true, message: "Conexao removida." };
+}
+
 export async function addBodyMeasurementAction(input: BodyMeasurementInput): Promise<ActionResult> {
   const parsed = bodyMeasurementSchema.safeParse(input);
   if (!parsed.success) return zodFailure(parsed.error);

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Button, Field, Input } from "@/components/ui";
 import { loginSchema, type LoginInput } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/browser";
@@ -98,17 +99,7 @@ export function LoginForm() {
         {loading ? "Entrando..." : "Entrar"}
       </Button>
 
-      <div className="grid gap-3">
-        <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
-          <span className="h-px flex-1 bg-white/15" />
-          ou continue com
-          <span className="h-px flex-1 bg-white/15" />
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button type="button" variant="secondary" className="min-h-11">Google</Button>
-          <Button type="button" variant="secondary" className="min-h-11">Apple</Button>
-        </div>
-      </div>
+      <SocialAuthButtons />
 
       <p className="text-center text-[13px] text-[var(--muted)]">
         Nao tem uma conta?{" "}

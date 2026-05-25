@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Button, Field, Input } from "@/components/ui";
 import { signupSchema, type SignupInput } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/browser";
@@ -75,6 +76,7 @@ export function SignupForm() {
       <Button type="submit" className="h-12 w-full" disabled={loading}>
         {loading ? "Criando..." : "Criar conta"}
       </Button>
+      <SocialAuthButtons />
       <p className="text-center text-[13px] text-[var(--muted)]">
         Ja tem conta?{" "}
         <Link href="/login" className="font-black text-[var(--primary)] underline">

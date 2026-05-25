@@ -16,3 +16,15 @@ export function isSupabaseConfigured() {
 export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 }
+
+export function getStravaConfig() {
+  return {
+    clientId: process.env.STRAVA_CLIENT_ID || "",
+    clientSecret: process.env.STRAVA_CLIENT_SECRET || ""
+  };
+}
+
+export function isStravaConfigured() {
+  const { clientId, clientSecret } = getStravaConfig();
+  return Boolean(clientId && clientSecret);
+}

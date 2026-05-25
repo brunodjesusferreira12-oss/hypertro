@@ -9,7 +9,7 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("glass-card rounded-[22px] p-4", className)} {...props}>
+    <section className={cn("glass-card premium-border rounded-[22px] p-4", className)} {...props}>
       {children}
     </section>
   );
@@ -31,6 +31,7 @@ export function Button({ className, variant = "primary", ...props }: ButtonProps
     <button
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60",
+        "active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(125,224,71,0.35)]",
         variants[variant],
         className
       )}
@@ -45,6 +46,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
       ref={ref}
       className={cn(
         "min-h-12 w-full rounded-xl border border-[var(--border)] bg-black/15 px-3.5 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]",
         className
       )}
       {...props}
@@ -59,6 +61,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
       ref={ref}
       className={cn(
         "min-h-24 w-full resize-none rounded-xl border border-[var(--border)] bg-black/15 px-3.5 py-3 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]",
         className
       )}
       {...props}
@@ -73,6 +76,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
       ref={ref}
       className={cn(
         "min-h-12 w-full rounded-xl border border-[var(--border)] bg-[#0b1218] px-3.5 text-base text-white outline-none transition focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]",
         className
       )}
       {...props}
