@@ -24,23 +24,23 @@ export function StatsDashboard({ data }: { data: StatsData }) {
   const [tab, setTab] = useState(tabs[0]);
 
   return (
-    <div className="grid gap-5">
-      <header className="flex items-start justify-between gap-4">
+    <div className="grid gap-3">
+      <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">Estatísticas</h1>
-          <p className="mt-1 text-[var(--muted)]">Acompanhe sua evolução</p>
+          <h1 className="text-3xl font-black tracking-tight">Estatísticas</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">Acompanhe sua evolução</p>
         </div>
-        <button className="grid size-14 place-items-center rounded-2xl border border-[var(--border)] bg-white/5">
-          <CalendarDays />
+        <button className="grid size-11 place-items-center rounded-xl border border-[var(--border)] bg-white/5">
+          <CalendarDays size={20} />
         </button>
       </header>
 
-      <div className="grid grid-cols-4 rounded-2xl border border-[var(--border)] bg-white/5 p-1">
+      <div className="grid grid-cols-4 rounded-xl border border-[var(--border)] bg-white/5 p-1">
         {tabs.map((item) => (
           <button
             key={item}
             onClick={() => setTab(item)}
-            className={`min-h-12 rounded-xl text-sm font-black transition ${
+            className={`min-h-10 rounded-lg text-xs font-black transition ${
               tab === item ? "bg-white/7 text-[var(--primary)]" : "text-[var(--muted)]"
             }`}
           >
@@ -50,24 +50,24 @@ export function StatsDashboard({ data }: { data: StatsData }) {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <button className="rounded-2xl border border-[var(--border)] bg-white/5 px-4 py-3 text-sm font-bold">Últimos 7 dias</button>
-        <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
-          <CalendarDays size={17} /> período atual
+        <button className="rounded-xl border border-[var(--border)] bg-white/5 px-3 py-2 text-xs font-bold">Últimos 7 dias</button>
+        <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
+          <CalendarDays size={15} /> período atual
         </span>
       </div>
 
       <Card>
-        <h2 className="mb-5 text-2xl font-black">Resumo da semana</h2>
+        <h2 className="mb-4 text-xl font-black">Resumo da semana</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {data.cards.map((card) => {
             const Icon = cardIcons[card.color];
             const color = cardColors[card.color];
             return (
-              <div key={card.label} className="rounded-3xl border p-4" style={{ borderColor: `${color}55`, backgroundColor: `${color}0d` }}>
-                <Icon color={color} size={26} />
-                <strong className="mt-5 block text-3xl font-black">{card.value}</strong>
-                <span className="text-sm text-white">{card.label}</span>
-                <div className="mt-4 border-t border-white/10 pt-3 text-xs text-[var(--muted)]">
+              <div key={card.label} className="rounded-[20px] border p-3.5" style={{ borderColor: `${color}55`, backgroundColor: `${color}0d` }}>
+                <Icon color={color} size={22} />
+                <strong className="mt-4 block text-2xl font-black">{card.value}</strong>
+                <span className="text-xs text-white">{card.label}</span>
+                <div className="mt-3 border-t border-white/10 pt-2.5 text-[11px] text-[var(--muted)]">
                   <span style={{ color }}>{card.delta.split(" ")[0]}</span> {card.delta.replace(card.delta.split(" ")[0], "")}
                 </div>
               </div>
@@ -77,16 +77,16 @@ export function StatsDashboard({ data }: { data: StatsData }) {
       </Card>
 
       <Card>
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="flex items-center gap-2 text-2xl font-black">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl font-black">
             Volume de treino <Info size={18} className="text-[var(--muted)]" />
           </h2>
-          <div className="grid grid-cols-2 rounded-2xl border border-[var(--border)] bg-white/5 p-1 text-sm font-bold">
-            <button className="rounded-xl bg-[rgba(125,224,71,0.12)] px-4 py-2 text-[var(--primary)]">Volume</button>
-            <button className="px-4 py-2 text-[var(--muted)]">Carga</button>
+          <div className="grid grid-cols-2 rounded-xl border border-[var(--border)] bg-white/5 p-1 text-xs font-bold">
+            <button className="rounded-lg bg-[rgba(125,224,71,0.12)] px-3 py-2 text-[var(--primary)]">Volume</button>
+            <button className="px-3 py-2 text-[var(--muted)]">Carga</button>
           </div>
         </div>
-        <div className="h-72">
+        <div className="h-60">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.weeklyVolume}>
               <CartesianGrid stroke="rgba(255,255,255,0.09)" strokeDasharray="4 4" vertical={false} />
@@ -100,18 +100,18 @@ export function StatsDashboard({ data }: { data: StatsData }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-4 border-t border-white/10 pt-4 text-sm text-[var(--muted)]">
+        <div className="mt-4 border-t border-white/10 pt-4 text-xs text-[var(--muted)]">
           <strong className="text-[var(--primary)]">Total: {data.totalVolume.toLocaleString("pt-BR")} kg</strong>
           <span className="mx-3">|</span>
           Média: {data.averageVolume.toLocaleString("pt-BR")} kg/dia
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-4 text-2xl font-black">Grupo muscular</h2>
-          <div className="grid items-center gap-4 sm:grid-cols-[1fr_1fr]">
-            <div className="h-56">
+          <h2 className="mb-3 text-xl font-black">Grupo muscular</h2>
+          <div className="grid items-center gap-3 sm:grid-cols-[1fr_1fr]">
+            <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={data.muscleVolume} dataKey="value" innerRadius={58} outerRadius={92} paddingAngle={1}>
@@ -138,7 +138,7 @@ export function StatsDashboard({ data }: { data: StatsData }) {
         </Card>
 
         <Card>
-          <h2 className="mb-5 text-2xl font-black">Frequência</h2>
+          <h2 className="mb-4 text-xl font-black">Frequência</h2>
           <div className="grid gap-3 text-xs text-[var(--muted)]">
             <div className="grid grid-cols-[7rem_repeat(7,1fr)] gap-2 text-center">
               <span />
@@ -163,15 +163,15 @@ export function StatsDashboard({ data }: { data: StatsData }) {
       </div>
 
       <Card>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="flex items-center gap-2 text-2xl font-black">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl font-black">
             Evolução de carga <Info size={18} className="text-[var(--muted)]" />
           </h2>
-          <span className="rounded-2xl border border-[var(--border)] bg-white/5 px-4 py-3 text-sm font-bold">
+          <span className="rounded-xl border border-[var(--border)] bg-white/5 px-3 py-2 text-xs font-bold">
             {data.selectedExercise}
           </span>
         </div>
-        <div className="h-72">
+        <div className="h-60">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data.loadEvolution}>
               <CartesianGrid stroke="rgba(255,255,255,0.09)" strokeDasharray="4 4" />

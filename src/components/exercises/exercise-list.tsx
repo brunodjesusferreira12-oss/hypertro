@@ -76,8 +76,8 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
   }
 
   return (
-    <div className="grid gap-5">
-      <Card className="grid gap-4">
+    <div className="grid gap-3">
+      <Card className="grid gap-3">
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
           <Input className="pl-14" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar exercício" />
@@ -87,7 +87,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
             <button
               key={item}
               onClick={() => setSource(item)}
-              className={`rounded-2xl border px-4 py-3 text-sm font-bold ${
+              className={`rounded-xl border px-4 py-3 text-sm font-bold ${
                 source === item
                   ? "border-[var(--primary)] bg-[rgba(125,224,71,0.14)] text-[var(--primary)]"
                   : "border-[var(--border)] bg-white/5 text-[var(--muted)]"
@@ -102,7 +102,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
             <button
               key={item}
               onClick={() => setMuscle(item)}
-              className={`shrink-0 rounded-2xl border px-4 py-2 text-sm font-bold ${
+              className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-bold ${
                 muscle === item
                   ? "border-[var(--primary)] bg-[rgba(125,224,71,0.14)] text-[var(--primary)]"
                   : "border-[var(--border)] bg-white/5 text-[var(--muted)]"
@@ -115,7 +115,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
       </Card>
 
       <div className="flex items-center justify-between">
-        <div className="text-sm text-[var(--muted)]">
+        <div className="text-xs text-[var(--muted)]">
           {filtered.length} exercício(s) em {groups.length} pasta(s)
         </div>
         <Link href="/exercises/new" className="text-sm font-black text-[var(--primary)]">
@@ -128,18 +128,18 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
           const isOpen = activeFolder === group.name;
           const officialCount = group.exercises.filter((exercise) => exercise.is_system).length;
           return (
-            <Card key={group.name} className="overflow-hidden rounded-3xl p-0">
+            <Card key={group.name} className="overflow-hidden rounded-[20px] p-0">
               <button
                 type="button"
                 onClick={() => setOpenFolder(isOpen ? "" : group.name)}
-                className="flex w-full items-center gap-4 p-4 text-left"
+                className="flex w-full items-center gap-3 p-3.5 text-left"
               >
-                <span className="grid size-14 place-items-center rounded-2xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
+                <span className="grid size-11 place-items-center rounded-xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
                   <Folder size={28} fill="currentColor" fillOpacity={0.24} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block truncate text-xl">{group.name}</strong>
-                  <span className="text-sm text-[var(--muted)]">
+                  <span className="text-xs text-[var(--muted)]">
                     {group.exercises.length} exercício(s) • {officialCount} Hypertro
                   </span>
                 </span>
@@ -149,17 +149,17 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
               {isOpen ? (
                 <div className="grid gap-2 border-t border-white/10 p-3">
                   {group.exercises.map((exercise) => (
-                    <div key={exercise.id} className="flex items-center gap-3 rounded-2xl bg-white/5 p-2.5">
+                    <div key={exercise.id} className="flex items-center gap-3 rounded-xl bg-white/5 p-2.5">
                       {exerciseThumbnail(exercise.video_url, exercise.image_url) ? (
-                        <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-16 rounded-2xl object-cover" />
+                        <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-16 rounded-xl object-cover" />
                       ) : (
-                        <div className="grid size-16 place-items-center rounded-2xl bg-[rgba(125,224,71,0.12)] text-[var(--primary)]">
+                        <div className="grid size-16 place-items-center rounded-xl bg-[rgba(125,224,71,0.12)] text-[var(--primary)]">
                           <Dumbbell />
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate font-black">{exercise.name}</h3>
-                        <p className="truncate text-sm text-[var(--muted)]">
+                        <p className="truncate text-xs text-[var(--muted)]">
                           {exercise.equipment} • {exercise.is_system ? "Hypertro" : "Meu exercício"}
                         </p>
                         <div className="mt-1 flex flex-wrap gap-2">
@@ -193,7 +193,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
       </div>
 
       {groups.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-4 text-sm text-[var(--muted)]">
+        <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3.5 text-xs text-[var(--muted)]">
           Nenhum exercício encontrado nesse filtro.
         </p>
       ) : null}

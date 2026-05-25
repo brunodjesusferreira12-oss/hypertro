@@ -34,63 +34,63 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="grid gap-6">
-      <header className="flex items-center justify-between gap-4">
-        <button className="grid size-12 place-items-center rounded-2xl text-white">
-          <Menu size={32} />
+    <div className="grid gap-4">
+      <header className="flex items-center justify-between gap-3">
+        <button className="grid size-10 place-items-center rounded-xl text-white">
+          <Menu size={27} />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-3xl font-black tracking-tight">Bom dia, {firstName}!</h1>
-          <p className="text-[var(--muted)]">Foque hoje, colha amanha.</p>
+          <h1 className="truncate text-[1.35rem] font-black leading-tight tracking-tight">Bom dia, {firstName}!</h1>
+          <p className="text-sm text-[var(--muted)]">Foque hoje, colha amanha.</p>
         </div>
-        <div className="relative grid size-12 place-items-center rounded-2xl bg-white/5">
-          <Bell />
-          <span className="absolute right-2 top-2 size-3 rounded-full bg-[var(--primary)]" />
+        <div className="relative grid size-10 place-items-center rounded-xl bg-white/5">
+          <Bell size={20} />
+          <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-[var(--primary)]" />
         </div>
         <img
           src={data.profile.avatar_url || demoImages.avatar}
           alt={data.profile.full_name || "Perfil"}
-          className="size-14 rounded-2xl object-cover"
+          className="size-11 rounded-xl object-cover"
         />
       </header>
 
       <Card>
-        <div className="mb-7 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <CalendarDays className="text-[var(--primary)]" />
-            <h2 className="text-lg font-black">Resumo de hoje</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <CalendarDays className="text-[var(--primary)]" size={20} />
+            <h2 className="text-base font-black">Resumo de hoje</h2>
           </div>
           <Link href="/statistics" className="flex items-center gap-1 text-sm font-black text-[var(--primary)]">
             Ver semana <ChevronRight size={18} />
           </Link>
         </div>
-        <div className="grid grid-cols-4 gap-3">
-          <Metric label="kcal queimadas" value={String(kcal)} icon={<Flame size={23} fill="currentColor" />} />
-          <Metric label="min de treino" value={String(todayMinutes)} icon={<Clock3 size={23} />} color="var(--info)" />
-          <Metric label="exercicios" value={String(exercisesDone)} icon={<Dumbbell size={23} />} color="var(--purple)" />
-          <Metric label="metas concluidas" value={`${completedGoals}/${Math.max(data.goals.length, 3)}`} icon={<Target size={23} />} color="var(--warning)" />
+        <div className="grid grid-cols-4 gap-2">
+          <Metric label="kcal queimadas" value={String(kcal)} icon={<Flame size={20} fill="currentColor" />} />
+          <Metric label="min de treino" value={String(todayMinutes)} icon={<Clock3 size={20} />} color="var(--info)" />
+          <Metric label="exercicios" value={String(exercisesDone)} icon={<Dumbbell size={20} />} color="var(--purple)" />
+          <Metric label="metas concluidas" value={`${completedGoals}/${Math.max(data.goals.length, 3)}`} icon={<Target size={20} />} color="var(--warning)" />
         </div>
       </Card>
 
-      <section className="relative overflow-hidden rounded-[26px] border border-[rgba(125,224,71,0.35)] bg-[#07150f] p-5 green-glow">
+      <section className="relative overflow-hidden rounded-[22px] border border-[rgba(125,224,71,0.35)] bg-[#07150f] p-4 green-glow">
         <div className="absolute inset-0 bg-gradient-to-r from-[#06120d] via-[#0b361e] to-transparent" />
         <img src={demoImages.chest} alt="" className="absolute bottom-0 right-0 h-full w-[58%] object-cover opacity-70 mix-blend-screen" />
-        <div className="relative z-10 grid max-w-[60%] gap-3">
-          <p className="font-black text-[var(--primary)]">Treino de hoje</p>
-          <h2 className="text-3xl font-black tracking-tight">{data.displayWorkout.name}</h2>
-          <p className="flex flex-wrap items-center gap-2 text-[var(--muted)]">
-            <Clock3 size={18} className="text-[var(--primary)]" />
+        <div className="relative z-10 grid max-w-[62%] gap-2.5">
+          <p className="text-sm font-black text-[var(--primary)]">Treino de hoje</p>
+          <h2 className="text-[1.45rem] font-black leading-tight tracking-tight">{data.displayWorkout.name}</h2>
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--muted)]">
+            <Clock3 size={16} className="text-[var(--primary)]" />
             {data.displayWorkout.estimated_duration_minutes || 50} min
             <span>|</span>
             {data.displayWorkout.workout_exercises?.length || 8} exercicios
           </p>
           <Link
             href={data.hasRealWorkout ? `/workouts/${data.displayWorkout.id}/session` : "/workouts/new"}
-            className="mt-4 inline-flex h-14 items-center justify-center gap-3 rounded-2xl bg-[var(--primary)] px-5 text-base font-black text-black"
+            className="mt-2 inline-flex h-11 items-center justify-center gap-2.5 rounded-xl bg-[var(--primary)] px-4 text-sm font-black text-black"
           >
             {data.hasRealWorkout ? "Iniciar treino" : "Criar treino"}
-            <span className="grid size-9 place-items-center rounded-full bg-white">
-              <Play size={18} fill="currentColor" />
+            <span className="grid size-7 place-items-center rounded-full bg-white">
+              <Play size={15} fill="currentColor" />
             </span>
           </Link>
         </div>
@@ -105,28 +105,28 @@ export default async function HomePage() {
             </Link>
           }
         />
-        <div className="grid grid-cols-2 gap-4">
-          <Card className="rounded-3xl p-4">
-            <div className="mb-5 flex items-center gap-3 text-sm text-[var(--muted)]">
-              <TrendingUp className="text-[var(--primary)]" />
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="rounded-[20px] p-3.5">
+            <div className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
+              <TrendingUp className="text-[var(--primary)]" size={17} />
               Treinos esta semana
             </div>
-            <p className="text-3xl font-black">
+            <p className="text-2xl font-black">
               <span className="text-[var(--primary)]">{weeklyDone}</span>/6
             </p>
-            <p className="text-sm text-[var(--muted)]">Treinos concluidos</p>
-            <div className="mt-4 h-2 rounded-full bg-white/10">
+            <p className="text-xs text-[var(--muted)]">Treinos concluidos</p>
+            <div className="mt-3 h-1.5 rounded-full bg-white/10">
               <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.min((weeklyDone / 6) * 100, 100)}%` }} />
             </div>
           </Card>
-          <Card className="rounded-3xl p-4">
-            <div className="mb-5 flex items-center gap-3 text-sm text-[var(--muted)]">
-              <Flame className="text-[var(--warning)]" fill="currentColor" />
+          <Card className="rounded-[20px] p-3.5">
+            <div className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
+              <Flame className="text-[var(--warning)]" size={17} fill="currentColor" />
               Sequencia atual
             </div>
-            <p className="text-3xl font-black text-[var(--warning)]">7</p>
-            <p className="text-sm text-white">dias consecutivos</p>
-            <div className="mt-4 h-2 rounded-full bg-white/10">
+            <p className="text-2xl font-black text-[var(--warning)]">7</p>
+            <p className="text-xs text-white">dias consecutivos</p>
+            <div className="mt-3 h-1.5 rounded-full bg-white/10">
               <div className="h-full w-[86%] rounded-full bg-[var(--warning)]" />
             </div>
           </Card>
@@ -142,24 +142,24 @@ export default async function HomePage() {
             </Link>
           }
         />
-        <div className="grid gap-3">
+        <div className="grid gap-2.5">
           {(nextWorkouts.length ? nextWorkouts : fallbackNext).map((workout, index) => {
             const isReal = "id" in workout;
             return (
               <Link
                 key={isReal ? workout.id : workout.name}
                 href={isReal ? `/workouts/${workout.id}/session` : "/workouts/new"}
-                className="glass-card flex items-center gap-4 rounded-3xl p-3"
+                className="glass-card flex items-center gap-3 rounded-[20px] p-2.5"
               >
                 <img
                   src={isReal ? [demoImages.back, demoImages.legs, demoImages.shoulders][index % 3] : workout.image}
                   alt=""
-                  className="size-20 rounded-2xl object-cover"
+                  className="size-16 rounded-xl object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-lg font-black">{workout.name}</h3>
-                  <p className="mt-1 flex items-center gap-2 text-sm text-[var(--muted)]">
-                    <CalendarDays size={16} className="text-[var(--primary)]" />
+                  <h3 className="truncate text-base font-black">{workout.name}</h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                    <CalendarDays size={14} className="text-[var(--primary)]" />
                     {isReal ? weekDays[workout.days_of_week[0] || 1] : workout.day}
                   </p>
                 </div>
@@ -167,8 +167,8 @@ export default async function HomePage() {
                   <Clock3 size={16} />
                   {isReal ? workout.estimated_duration_minutes : workout.minutes} min
                 </div>
-                <span className="grid size-10 place-items-center rounded-full border border-white/10">
-                  <ChevronRight />
+                <span className="grid size-8 place-items-center rounded-full border border-white/10">
+                  <ChevronRight size={18} />
                 </span>
               </Link>
             );
@@ -186,18 +186,18 @@ export default async function HomePage() {
               </Link>
             }
           />
-          <Card className="flex items-center gap-5">
-            <div className="grid size-20 place-items-center rounded-full border-[7px] border-[var(--primary)] bg-white/5 text-xl font-black">
+          <Card className="flex items-center gap-3.5">
+            <div className="grid size-16 place-items-center rounded-full border-[6px] border-[var(--primary)] bg-white/5 text-base font-black">
               {goalProgress}%
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="font-black">{mainGoal.title}</h3>
-              <p className="mt-1 text-sm text-[var(--muted)]">Meta atual</p>
-              <div className="mt-4 h-2 rounded-full bg-white/10">
+              <p className="mt-1 text-xs text-[var(--muted)]">Meta atual</p>
+              <div className="mt-3 h-1.5 rounded-full bg-white/10">
                 <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${goalProgress}%` }} />
               </div>
             </div>
-            <div className="text-right font-black">
+            <div className="text-right text-sm font-black">
               <span className="text-[var(--primary)]">{mainGoal.current_value}</span> / {mainGoal.target_value} {mainGoal.unit}
             </div>
           </Card>

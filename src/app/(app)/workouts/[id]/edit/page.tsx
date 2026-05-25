@@ -15,9 +15,9 @@ export default async function EditWorkoutPage({
   if (!workout) notFound();
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <header>
-        <h1 className="text-4xl font-black tracking-tight">Editar treino</h1>
+        <h1 className="text-3xl font-black tracking-tight">Editar treino</h1>
         <p className="mt-1 text-[var(--muted)]">Ajuste a rotina e a prescrição.</p>
       </header>
       <WorkoutForm exercises={exercises} initialData={workout} mode="edit" />

@@ -24,15 +24,15 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form onSubmit={onSubmit} className="grid gap-3.5">
       <Field label="E-mail">
         <Input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seu@email.com" type="email" required />
       </Field>
       {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
-      <Button type="submit" className="h-14 w-full" disabled={loading}>
+      <Button type="submit" className="h-12 w-full" disabled={loading}>
         {loading ? "Enviando..." : "Recuperar senha"}
       </Button>
-      <Link href="/login" className="text-center text-sm font-bold text-[var(--primary)]">
+      <Link href="/login" className="text-center text-[13px] font-bold text-[var(--primary)]">
         Voltar para login
       </Link>
     </form>

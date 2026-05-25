@@ -131,38 +131,38 @@ export function ProfileClient({
   }
 
   return (
-    <div className="grid gap-5">
-      <header className="flex items-start justify-between gap-4">
+    <div className="grid gap-3">
+      <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">Perfil</h1>
-          <p className="mt-1 text-[var(--muted)]">Gerencie suas informações e preferências</p>
+          <h1 className="text-3xl font-black tracking-tight">Perfil</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">Gerencie suas informações e preferências</p>
         </div>
-        <div className="relative grid size-12 place-items-center rounded-2xl bg-white/5">
-          <Bell />
-          <span className="absolute right-2 top-2 size-3 rounded-full bg-[var(--primary)]" />
+        <div className="relative grid size-10 place-items-center rounded-xl bg-white/5">
+          <Bell size={20} />
+          <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-[var(--primary)]" />
         </div>
       </header>
 
-      <Card className="flex items-center gap-5">
+      <Card className="flex items-center gap-3">
         <div className="relative">
           <img
             src={profile.avatar_url || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=260&q=80"}
             alt={profile.full_name || "Perfil"}
-            className="size-28 rounded-full object-cover"
+            className="size-20 rounded-full object-cover"
           />
-          <span className="absolute bottom-1 right-1 grid size-10 place-items-center rounded-full bg-[var(--primary)] text-black">
-            <Camera size={18} />
+          <span className="absolute bottom-0.5 right-0.5 grid size-8 place-items-center rounded-full bg-[var(--primary)] text-black">
+            <Camera size={15} />
           </span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-3xl font-black">{profile.full_name}</h2>
+            <h2 className="text-xl font-black">{profile.full_name}</h2>
             <span className="inline-flex items-center gap-1 rounded-xl bg-[rgba(125,224,71,0.18)] px-3 py-1 text-xs font-black text-[var(--primary)]">
               <Star size={14} fill="currentColor" /> Pro
             </span>
           </div>
-          <p className="truncate text-[var(--muted)]">{email}</p>
-          <p className="mt-2 flex items-center gap-2 text-sm text-[var(--muted)]">
+          <p className="truncate text-sm text-[var(--muted)]">{email}</p>
+          <p className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
             <CalendarDays size={17} /> Membro desde {formatDate(profile.created_at)}
           </p>
         </div>
@@ -170,7 +170,7 @@ export function ProfileClient({
       </Card>
 
       <Card>
-        <h2 className="mb-5 text-xl font-black">Resumo pessoal</h2>
+        <h2 className="mb-5 text-lg font-black">Resumo pessoal</h2>
         <div className="grid grid-cols-4 gap-2 text-center">
           <ProfileMetric icon={<Flame />} value={String(streak)} label="dias seguidos" />
           <ProfileMetric icon={<Dumbbell />} value={String(workoutsDone)} label="treinos realizados" />
@@ -181,7 +181,7 @@ export function ProfileClient({
 
       <Card>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-black">Estatísticas gerais</h2>
+          <h2 className="text-lg font-black">Estatísticas gerais</h2>
           <span className="text-sm font-black text-[var(--primary)]">Ver todas</span>
         </div>
         <InfoRow icon={<Weight />} label="Peso atual" value={`${profile.current_weight_kg || 78.3} kg`} />
@@ -193,7 +193,7 @@ export function ProfileClient({
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-xl font-black">Preferências</h2>
+        <h2 className="mb-4 text-lg font-black">Preferências</h2>
         <InfoRow icon={<Ruler />} label="Unidades" value={`${settings.weight_unit}, ${settings.length_unit}`} />
         <InfoRow icon={<Bell />} label="Lembretes" value={settings.reminders_enabled ? "Ativos" : "Desativados"} />
         <InfoRow icon={<Bell />} label="Notificações" value={settings.notifications_enabled ? "Ativas" : "Desativadas"} />
@@ -201,27 +201,27 @@ export function ProfileClient({
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-xl font-black">Conta</h2>
+        <h2 className="mb-4 text-lg font-black">Conta</h2>
         <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, e-mail e foto" />
         <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
         <InfoRow icon={<Star />} label="Planos" value="Pro" highlight />
-        <button onClick={logout} className="flex w-full items-center gap-4 border-t border-white/10 py-4 text-left font-bold text-red-400">
+        <button onClick={logout} className="flex w-full items-center gap-3 border-t border-white/10 py-3 text-left font-bold text-red-400">
           <LogOut /> Sair da conta
         </button>
       </Card>
 
-      {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-xs text-[var(--muted)]">{message}</p> : null}
 
-      <Card className="grid gap-4">
-        <h2 className="text-xl font-black">Editar perfil</h2>
-        <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-4">
+      <Card className="grid gap-3">
+        <h2 className="text-lg font-black">Editar perfil</h2>
+        <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-3">
           <Field label="Nome" error={profileForm.formState.errors.full_name?.message}>
             <Input {...profileForm.register("full_name")} />
           </Field>
           <Field label="Foto (URL)">
             <Input {...profileForm.register("avatar_url")} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Altura (cm)">
               <Input type="number" {...profileForm.register("height_cm")} />
             </Field>
@@ -242,10 +242,10 @@ export function ProfileClient({
         </form>
       </Card>
 
-      <Card id="medidas" className="grid gap-4">
-        <h2 className="text-xl font-black">Novo registro corporal</h2>
-        <form onSubmit={measurementForm.handleSubmit(submitMeasurement)} className="grid gap-4">
-          <div className="grid grid-cols-2 gap-4">
+      <Card id="medidas" className="grid gap-3">
+        <h2 className="text-lg font-black">Novo registro corporal</h2>
+        <form onSubmit={measurementForm.handleSubmit(submitMeasurement)} className="grid gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Data">
               <Input type="date" {...measurementForm.register("measured_at")} />
             </Field>
@@ -263,10 +263,10 @@ export function ProfileClient({
         </form>
       </Card>
 
-      <Card className="grid gap-4">
-        <h2 className="text-xl font-black">Configurações</h2>
-        <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-4">
-          <div className="grid grid-cols-2 gap-4">
+      <Card className="grid gap-3">
+        <h2 className="text-lg font-black">Configurações</h2>
+        <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Peso">
               <Select {...settingsForm.register("weight_unit")}>
                 <option value="kg">kg</option>
@@ -293,11 +293,11 @@ export function ProfileClient({
               </Select>
             </Field>
           </div>
-          <label className="flex items-center gap-3 text-sm text-[var(--muted)]">
+          <label className="flex items-center gap-3 text-xs text-[var(--muted)]">
             <input type="checkbox" className="size-5 accent-[var(--primary)]" {...settingsForm.register("reminders_enabled")} />
             Lembretes ativos
           </label>
-          <label className="flex items-center gap-3 text-sm text-[var(--muted)]">
+          <label className="flex items-center gap-3 text-xs text-[var(--muted)]">
             <input type="checkbox" className="size-5 accent-[var(--primary)]" {...settingsForm.register("notifications_enabled")} />
             Notificações ativas
           </label>
@@ -312,7 +312,7 @@ function ProfileMetric({ icon, value, label }: { icon: React.ReactNode; value: s
   return (
     <div className="grid justify-items-center gap-2">
       <div className="text-[var(--primary)]">{icon}</div>
-      <strong className="text-xl font-black">{value}</strong>
+      <strong className="text-lg font-black">{value}</strong>
       <span className="text-xs text-[var(--muted)]">{label}</span>
     </div>
   );
@@ -330,7 +330,7 @@ function InfoRow({
   highlight?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-4 border-t border-white/10 py-4 first:border-t-0">
+    <div className="flex items-center gap-3 border-t border-white/10 py-3 first:border-t-0">
       <span className="text-[var(--primary)]">{icon}</span>
       <span className="min-w-0 flex-1 text-[var(--muted)]">{label}</span>
       <strong className={highlight ? "text-[var(--primary)]" : "text-white"}>{value}</strong>

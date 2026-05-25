@@ -8,9 +8,9 @@ export default async function NewWorkoutPage() {
   const exercises = await getExercises(user.id);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <header>
-        <h1 className="text-4xl font-black tracking-tight">Novo treino</h1>
+        <h1 className="text-3xl font-black tracking-tight">Novo treino</h1>
         <p className="mt-1 text-[var(--muted)]">Defina exercícios, dias e prescrição base.</p>
       </header>
       <WorkoutForm exercises={exercises} />

@@ -49,19 +49,19 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
       <Field label="E-mail" error={errors.email?.message}>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--primary)]" size={22} />
-          <Input className="pl-14" placeholder="seu@email.com" autoComplete="email" {...register("email")} />
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--primary)]" size={19} />
+          <Input className="pl-11" placeholder="seu@email.com" autoComplete="email" {...register("email")} />
         </div>
       </Field>
 
       <Field label="Senha" error={errors.password?.message}>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--primary)]" size={22} />
+          <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--primary)]" size={19} />
           <Input
-            className="pl-14 pr-14"
+            className="pl-11 pr-11"
             type={showPassword ? "text" : "password"}
             placeholder="••••••••"
             autoComplete="current-password"
@@ -71,18 +71,18 @@ export function LoginForm() {
             type="button"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             onClick={() => setShowPassword((value) => !value)}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--primary)]"
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--primary)]"
           >
-            {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
+            {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
           </button>
         </div>
       </Field>
 
-      <div className="flex items-center justify-between gap-4 text-sm">
-        <label className="flex items-center gap-3 text-[var(--muted)]">
+      <div className="flex items-center justify-between gap-3 text-[13px]">
+        <label className="flex items-center gap-2.5 text-[var(--muted)]">
           <input
             type="checkbox"
-            className="size-6 accent-[var(--primary)]"
+            className="size-5 accent-[var(--primary)]"
             {...register("remember")}
           />
           Lembrar de mim
@@ -94,23 +94,23 @@ export function LoginForm() {
 
       {message ? <p className="rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{message}</p> : null}
 
-      <Button type="submit" className="h-16 w-full text-lg" disabled={loading}>
+      <Button type="submit" className="h-12 w-full text-base" disabled={loading}>
         {loading ? "Entrando..." : "Entrar"}
       </Button>
 
-      <div className="grid gap-4">
-        <div className="flex items-center gap-4 text-sm text-[var(--muted)]">
+      <div className="grid gap-3">
+        <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
           <span className="h-px flex-1 bg-white/15" />
           ou continue com
           <span className="h-px flex-1 bg-white/15" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Button type="button" variant="secondary">Google</Button>
-          <Button type="button" variant="secondary">Apple</Button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button type="button" variant="secondary" className="min-h-11">Google</Button>
+          <Button type="button" variant="secondary" className="min-h-11">Apple</Button>
         </div>
       </div>
 
-      <p className="text-center text-sm text-[var(--muted)]">
+      <p className="text-center text-[13px] text-[var(--muted)]">
         Nao tem uma conta?{" "}
         <Link href="/signup" className="font-black text-[var(--primary)] underline">
           Cadastre-se

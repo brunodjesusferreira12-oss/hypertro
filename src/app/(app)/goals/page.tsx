@@ -11,10 +11,10 @@ export default async function GoalsPage() {
   const goals = await getGoals(user.id);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">Metas</h1>
+          <h1 className="text-3xl font-black tracking-tight">Metas</h1>
           <p className="mt-1 text-[var(--muted)]">Objetivos e progresso em tempo real.</p>
         </div>
         <Link href="/goals/new">

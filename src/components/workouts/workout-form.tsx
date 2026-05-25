@@ -133,13 +133,13 @@ export function WorkoutForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
-      <Card className="grid gap-5">
-        <h2 className="text-2xl font-black">Detalhes do treino</h2>
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+      <Card className="grid gap-4">
+        <h2 className="text-xl font-black">Detalhes do treino</h2>
         <Field label="Nome do treino" error={errors.name?.message}>
           <Input placeholder="Treino A - Peito e Tríceps" {...register("name")} />
         </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Objetivo">
             <Input placeholder="Hipertrofia, Push Day..." {...register("objective")} />
           </Field>
@@ -158,14 +158,14 @@ export function WorkoutForm({
       <Card className="grid gap-4">
         <div className="flex items-center gap-3">
           <CalendarDays className="text-[var(--primary)]" />
-          <h2 className="text-2xl font-black">Dias da semana</h2>
+          <h2 className="text-xl font-black">Dias da semana</h2>
         </div>
         <div className="grid grid-cols-7 gap-2">
           {weekDays.map((day, index) => (
             <label
               key={day}
               className={cn(
-                "grid min-h-12 place-items-center rounded-2xl border border-[var(--border)] bg-white/5 text-sm font-black text-[var(--muted)]",
+                "grid min-h-12 place-items-center rounded-xl border border-[var(--border)] bg-white/5 text-sm font-black text-[var(--muted)]",
                 selectedDays.includes(index) && "border-[var(--primary)] bg-[rgba(125,224,71,0.13)] text-[var(--primary)]"
               )}
             >
@@ -181,7 +181,7 @@ export function WorkoutForm({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Dumbbell className="text-[var(--primary)]" />
-            <h2 className="text-2xl font-black">Biblioteca de exercícios</h2>
+            <h2 className="text-xl font-black">Biblioteca de exercícios</h2>
           </div>
           <span className="rounded-full bg-[rgba(125,224,71,0.14)] px-3 py-1 text-xs font-black text-[var(--primary)]">
             {selectedExercises.length} selecionado(s)
@@ -200,7 +200,7 @@ export function WorkoutForm({
               type="button"
               onClick={() => setSource(item)}
               className={cn(
-                "rounded-2xl border px-3 py-3 text-sm font-bold",
+                "rounded-xl border px-3 py-3 text-sm font-bold",
                 source === item
                   ? "border-[var(--primary)] bg-[rgba(125,224,71,0.14)] text-[var(--primary)]"
                   : "border-[var(--border)] bg-white/5 text-[var(--muted)]"
@@ -216,13 +216,13 @@ export function WorkoutForm({
             const isOpen = activeFolder === group.name;
             const selectedInGroup = group.exercises.filter((exercise) => selectedExercises.includes(exercise.id)).length;
             return (
-              <div key={group.name} className="overflow-hidden rounded-3xl border border-[var(--border)] bg-black/10">
+              <div key={group.name} className="overflow-hidden rounded-[20px] border border-[var(--border)] bg-black/10">
                 <button
                   type="button"
                   onClick={() => setOpenFolder(isOpen ? "" : group.name)}
                   className="flex w-full items-center gap-3 px-4 py-4 text-left"
                 >
-                  <span className="grid size-12 place-items-center rounded-2xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
+                  <span className="grid size-12 place-items-center rounded-xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
                     <Folder size={24} fill="currentColor" fillOpacity={0.22} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -243,15 +243,15 @@ export function WorkoutForm({
                         <label
                           key={exercise.id}
                           className={cn(
-                            "flex items-center gap-3 rounded-2xl border border-transparent bg-white/5 p-2.5",
+                            "flex items-center gap-3 rounded-xl border border-transparent bg-white/5 p-2.5",
                             checked && "border-[var(--primary)] bg-[rgba(125,224,71,0.12)]"
                           )}
                         >
                           <input type="checkbox" value={exercise.id} className="sr-only" {...register("exercise_ids")} />
                           {exerciseThumbnail(exercise.video_url, exercise.image_url) ? (
-                            <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-14 rounded-2xl object-cover" />
+                            <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-12 rounded-xl object-cover" />
                           ) : (
-                            <span className="grid size-14 place-items-center rounded-2xl bg-black/20 text-[var(--primary)]">
+                            <span className="grid size-12 place-items-center rounded-xl bg-black/20 text-[var(--primary)]">
                               <Dumbbell size={20} />
                             </span>
                           )}
@@ -274,15 +274,15 @@ export function WorkoutForm({
         </div>
 
         {groups.length === 0 ? (
-          <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-4 text-sm text-[var(--muted)]">
+          <p className="rounded-xl border border-[var(--border)] bg-white/5 p-4 text-sm text-[var(--muted)]">
             Nenhum exercício encontrado nesse filtro.
           </p>
         ) : null}
         {errors.exercise_ids?.message ? <span className="text-sm text-red-300">{errors.exercise_ids.message}</span> : null}
       </Card>
 
-      <Card className="grid gap-5">
-        <h2 className="text-2xl font-black">Prescrição padrão</h2>
+      <Card className="grid gap-4">
+        <h2 className="text-xl font-black">Prescrição padrão</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Field label="Séries" error={errors.sets?.message}>
             <Input type="number" {...register("sets")} />
@@ -299,7 +299,7 @@ export function WorkoutForm({
         </div>
       </Card>
 
-      {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
 
       <div className="grid grid-cols-2 gap-4">
         <Button type="button" variant="secondary" onClick={() => router.push("/workouts")}>

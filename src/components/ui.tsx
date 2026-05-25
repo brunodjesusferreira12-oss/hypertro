@@ -9,7 +9,7 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("glass-card rounded-[26px] p-5", className)} {...props}>
+    <section className={cn("glass-card rounded-[22px] p-4", className)} {...props}>
       {children}
     </section>
   );
@@ -30,7 +30,7 @@ export function Button({ className, variant = "primary", ...props }: ButtonProps
   return (
     <button
       className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60",
         variants[variant],
         className
       )}
@@ -44,7 +44,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        "min-h-14 w-full rounded-2xl border border-[var(--border)] bg-black/15 px-4 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "min-h-12 w-full rounded-xl border border-[var(--border)] bg-black/15 px-3.5 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
         className
       )}
       {...props}
@@ -58,7 +58,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        "min-h-28 w-full resize-none rounded-2xl border border-[var(--border)] bg-black/15 px-4 py-4 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "min-h-24 w-full resize-none rounded-xl border border-[var(--border)] bg-black/15 px-3.5 py-3 text-base text-white outline-none transition placeholder:text-[var(--muted-strong)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
         className
       )}
       {...props}
@@ -72,7 +72,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        "min-h-14 w-full rounded-2xl border border-[var(--border)] bg-[#0b1218] px-4 text-base text-white outline-none transition focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
+        "min-h-12 w-full rounded-xl border border-[var(--border)] bg-[#0b1218] px-3.5 text-base text-white outline-none transition focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[rgba(125,224,71,0.16)]",
         className
       )}
       {...props}
@@ -93,7 +93,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="grid gap-2 text-sm font-semibold text-white">
+    <label className="grid gap-1.5 text-[13px] font-semibold text-white">
       <span>{label}</span>
       {children}
       {error ? <span className="text-xs font-medium text-red-300">{error}</span> : null}
@@ -109,8 +109,8 @@ export function SectionTitle({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-xl font-black tracking-tight text-white">{title}</h2>
+    <div className="mb-3 flex items-center justify-between gap-4">
+      <h2 className="text-lg font-black tracking-tight text-white">{title}</h2>
       {action}
     </div>
   );
@@ -128,12 +128,12 @@ export function Metric({
   color?: string;
 }) {
   return (
-    <div className="grid justify-items-center gap-2 text-center">
-      <div className="grid size-12 place-items-center rounded-full" style={{ backgroundColor: `${color}22`, color }}>
+    <div className="grid justify-items-center gap-1.5 text-center">
+      <div className="grid size-10 place-items-center rounded-full" style={{ backgroundColor: `${color}22`, color }}>
         {icon}
       </div>
-      <strong className="text-3xl font-black leading-none text-white">{value}</strong>
-      <span className="text-sm text-[var(--muted)]">{label}</span>
+      <strong className="text-2xl font-black leading-none text-white">{value}</strong>
+      <span className="text-[11px] leading-tight text-[var(--muted)]">{label}</span>
     </div>
   );
 }
@@ -149,7 +149,7 @@ export function EmptyState({
 }) {
   return (
     <Card className="grid gap-3 text-center">
-      <h3 className="text-lg font-black">{title}</h3>
+      <h3 className="text-base font-black">{title}</h3>
       <p className="text-sm leading-6 text-[var(--muted)]">{description}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </Card>

@@ -8,9 +8,9 @@ export default async function ExercisesPage() {
   const exercises = await getExercises(user.id);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-4">
       <header>
-        <h1 className="text-4xl font-black tracking-tight">Exercícios</h1>
+        <h1 className="text-3xl font-black tracking-tight">Exercícios</h1>
         <p className="mt-1 text-[var(--muted)]">Biblioteca, filtros e cadastro de movimentos.</p>
       </header>
       <ExerciseList exercises={exercises} />

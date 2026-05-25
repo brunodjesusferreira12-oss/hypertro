@@ -44,9 +44,9 @@ export function GoalForm({ initialData, mode = "create" }: { initialData?: Goal;
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
-      <Card className="grid gap-5">
-        <h2 className="text-2xl font-black">{mode === "edit" ? "Editar meta" : "Nova meta"}</h2>
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+      <Card className="grid gap-4">
+        <h2 className="text-xl font-black">{mode === "edit" ? "Editar meta" : "Nova meta"}</h2>
         <Field label="Título" error={errors.title?.message}>
           <Input placeholder="Ganhar massa muscular" {...register("title")} />
         </Field>
@@ -85,7 +85,7 @@ export function GoalForm({ initialData, mode = "create" }: { initialData?: Goal;
           </Field>
         </div>
       </Card>
-      {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
       <div className="grid grid-cols-2 gap-4">
         <Button type="button" variant="secondary" onClick={() => router.push("/goals")}>
           Cancelar

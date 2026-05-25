@@ -34,7 +34,7 @@ export function GoalList({ goals }: { goals: Goal[] }) {
         return (
           <Card key={goal.id} className="grid gap-4">
             <div className="flex items-start gap-4">
-              <div className="grid size-14 place-items-center rounded-2xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
+              <div className="grid size-12 place-items-center rounded-xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
                 <Target />
               </div>
               <div className="min-w-0 flex-1">

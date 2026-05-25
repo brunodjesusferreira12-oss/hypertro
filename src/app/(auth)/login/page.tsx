@@ -14,22 +14,22 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-screen w-full max-w-md flex-col overflow-hidden px-5 pb-8 pt-5">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden px-5 pb-5 pt-4">
       <div className="absolute inset-0 -z-10">
-        <img src={demoImages.hero} alt="" className="h-[58%] w-full object-cover opacity-55" />
+        <img src={demoImages.hero} alt="" className="h-[54%] w-full object-cover opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-[#05090c]/72 to-[#05090c]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#05090c] via-[#05090c]/70 to-transparent" />
       </div>
 
-      <section className="mt-10 grid gap-8">
+      <section className="mt-6 grid gap-5">
         <Logo />
         <div>
-          <h1 className="max-w-[12rem] text-5xl font-black leading-[0.98] tracking-tight">Bem-vindo de volta!</h1>
-          <p className="mt-4 max-w-[15rem] text-lg leading-7 text-[var(--muted)]">Faca login para continuar sua jornada.</p>
+          <h1 className="max-w-[11rem] text-[2.25rem] font-black leading-[0.98] tracking-tight">Bem-vindo de volta!</h1>
+          <p className="mt-3 max-w-[13rem] text-sm leading-6 text-[var(--muted)]">Faca login para continuar sua jornada.</p>
         </div>
       </section>
 
-      <Card className="mt-auto rounded-[30px] p-6">
+      <Card className="mt-auto rounded-[24px] p-4">
         <LoginForm />
       </Card>
     </main>

@@ -28,16 +28,16 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {workouts.map((workout) => (
-        <Card key={workout.id} className="grid gap-4">
-          <div className="flex items-start gap-4">
-            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
+        <Card key={workout.id} className="grid gap-3">
+          <div className="flex items-start gap-3">
+            <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[rgba(125,224,71,0.13)] text-[var(--primary)]">
               <Dumbbell />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-2xl font-black tracking-tight">{workout.name}</h2>
-              <p className="text-sm text-[var(--muted)]">{workout.objective || "Treino personalizado"}</p>
+              <h2 className="text-lg font-black tracking-tight">{workout.name}</h2>
+              <p className="text-xs text-[var(--muted)]">{workout.objective || "Treino personalizado"}</p>
             </div>
             <Link href={`/workouts/${workout.id}/session`} className="grid size-12 place-items-center rounded-full bg-[var(--primary)] text-black">
               <Play size={18} fill="currentColor" />
@@ -45,15 +45,15 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-center text-sm">
-            <div className="rounded-2xl bg-white/5 p-3">
+            <div className="rounded-xl bg-white/5 p-3">
               <strong className="block text-lg">{workout.workout_exercises?.length || 0}</strong>
               <span className="text-[var(--muted)]">exercícios</span>
             </div>
-            <div className="rounded-2xl bg-white/5 p-3">
+            <div className="rounded-xl bg-white/5 p-3">
               <strong className="block text-lg">{workout.estimated_duration_minutes || 45}</strong>
               <span className="text-[var(--muted)]">min</span>
             </div>
-            <div className="rounded-2xl bg-white/5 p-3">
+            <div className="rounded-xl bg-white/5 p-3">
               <strong className="block text-lg">{workout.days_of_week.length}</strong>
               <span className="text-[var(--muted)]">dias</span>
             </div>
@@ -68,7 +68,7 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+            <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
               <Clock3 size={17} />
               Descanso padrao: {workout.workout_exercises?.[0]?.rest_seconds || 90}s
             </div>

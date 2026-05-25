@@ -61,7 +61,7 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3.5">
       <Field label="Nome" error={errors.name?.message}>
         <Input placeholder="Lucas Silva" autoComplete="name" {...register("name")} />
       </Field>
@@ -72,10 +72,10 @@ export function SignupForm() {
         <Input type="password" placeholder="Minimo de 6 caracteres" autoComplete="new-password" {...register("password")} />
       </Field>
       {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
-      <Button type="submit" className="h-14 w-full" disabled={loading}>
+      <Button type="submit" className="h-12 w-full" disabled={loading}>
         {loading ? "Criando..." : "Criar conta"}
       </Button>
-      <p className="text-center text-sm text-[var(--muted)]">
+      <p className="text-center text-[13px] text-[var(--muted)]">
         Ja tem conta?{" "}
         <Link href="/login" className="font-black text-[var(--primary)] underline">
           Entrar

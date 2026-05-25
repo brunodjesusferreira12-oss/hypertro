@@ -74,10 +74,10 @@ export function ExerciseWizard({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
       <div className="grid gap-4">
         <div className="flex items-center justify-between">
-          <button type="button" onClick={() => router.back()} className="grid size-11 place-items-center rounded-2xl bg-white/5">
+          <button type="button" onClick={() => router.back()} className="grid size-11 place-items-center rounded-xl bg-white/5">
             <ArrowLeft />
           </button>
           <div className="text-center">
@@ -105,12 +105,12 @@ export function ExerciseWizard({
       </div>
 
       {step === 0 ? (
-        <Card className="grid gap-5">
-          <h2 className="text-2xl font-black">Informações básicas</h2>
+        <Card className="grid gap-4">
+          <h2 className="text-xl font-black">Informações básicas</h2>
           <Field label="Nome do exercício *" error={errors.name?.message}>
             <Input placeholder="Ex: Supino reto com barra" {...register("name")} />
           </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Grupo muscular principal *" error={errors.primary_muscle?.message}>
               <Select {...register("primary_muscle")}>
                 <option value="">Selecione</option>
@@ -140,7 +140,7 @@ export function ExerciseWizard({
                 <label
                   key={option.value}
                   className={cn(
-                    "flex min-h-16 items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-white/5 text-sm font-bold text-[var(--muted)]",
+                    "flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white/5 text-sm font-bold text-[var(--muted)]",
                     selectedType === option.value && "border-[var(--primary)] bg-[rgba(125,224,71,0.12)] text-[var(--primary)]"
                   )}
                 >
@@ -152,7 +152,7 @@ export function ExerciseWizard({
             </div>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nível" error={errors.level?.message}>
               <Select {...register("level")}>
                 <option value="beginner">Iniciante</option>
@@ -175,14 +175,14 @@ export function ExerciseWizard({
       ) : null}
 
       {step === 1 ? (
-        <Card className="grid gap-5">
-          <h2 className="text-2xl font-black">Músculos trabalhados</h2>
+        <Card className="grid gap-4">
+          <h2 className="text-xl font-black">Músculos trabalhados</h2>
           <Field label="Músculos secundários">
             <Textarea placeholder="Tríceps, ombros, abdômen..." {...register("secondary_muscles")} />
           </Field>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {muscleGroups.map((muscle) => (
-              <div key={muscle} className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-center text-sm font-bold text-[var(--muted)]">
+              <div key={muscle} className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-center text-sm font-bold text-[var(--muted)]">
                 {muscle}
               </div>
             ))}
@@ -191,9 +191,9 @@ export function ExerciseWizard({
       ) : null}
 
       {step === 2 ? (
-        <div className="grid gap-5">
-          <Card className="grid gap-5">
-            <h2 className="text-2xl font-black">Mídia do exercício</h2>
+        <div className="grid gap-4">
+          <Card className="grid gap-4">
+            <h2 className="text-xl font-black">Mídia do exercício</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Imagem">
                 <div className="relative">
@@ -209,8 +209,8 @@ export function ExerciseWizard({
               </Field>
             </div>
           </Card>
-          <Card className="grid gap-5">
-            <h2 className="text-2xl font-black">Dicas de execução</h2>
+          <Card className="grid gap-4">
+            <h2 className="text-xl font-black">Dicas de execução</h2>
             <Field label="Dicas rápidas">
               <Textarea placeholder={"Use uma dica por linha\nMantenha a coluna neutra\nControle a fase excêntrica"} {...register("tips")} />
             </Field>
@@ -219,8 +219,8 @@ export function ExerciseWizard({
       ) : null}
 
       {step === 3 ? (
-        <Card className="grid gap-5">
-          <h2 className="text-2xl font-black">Revisar exercício</h2>
+        <Card className="grid gap-4">
+          <h2 className="text-xl font-black">Revisar exercício</h2>
           <div className="grid gap-3 text-sm text-[var(--muted)]">
             <ReviewLine label="Nome" value={values.name || "Nao informado"} />
             <ReviewLine label="Grupo" value={values.primary_muscle || "Nao informado"} />
@@ -228,7 +228,7 @@ export function ExerciseWizard({
             <ReviewLine label="Tipo" value={values.exercise_type} />
             <ReviewLine label="Nível" value={values.level || "Nao informado"} />
           </div>
-          {values.image_url ? <img src={values.image_url} alt="" className="h-52 rounded-3xl object-cover" /> : null}
+          {values.image_url ? <img src={values.image_url} alt="" className="h-44 rounded-[20px] object-cover" /> : null}
         </Card>
       ) : null}
 
@@ -244,7 +244,7 @@ export function ExerciseWizard({
         </div>
       </Card>
 
-      {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
 
       <div className="grid grid-cols-2 gap-4">
         <Button type="button" variant="secondary" onClick={() => (step === 0 ? router.push("/exercises") : setStep((value) => value - 1))}>
@@ -266,7 +266,7 @@ export function ExerciseWizard({
 
 function ReviewLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 px-4 py-3">
+    <div className="flex items-center justify-between gap-4 rounded-xl bg-white/5 px-4 py-3">
       <span>{label}</span>
       <strong className="text-right text-white">{value}</strong>
     </div>

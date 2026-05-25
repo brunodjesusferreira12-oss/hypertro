@@ -27,16 +27,16 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={cn("mx-auto min-h-screen w-full", isTrainingSession ? "max-w-md" : "max-w-5xl")}>
-      <main className={cn("min-h-screen px-4 pt-5", isTrainingSession ? "pb-0" : "pb-32 sm:px-6 lg:px-8")}>{children}</main>
+      <main className={cn("min-h-screen px-3.5 pt-4", isTrainingSession ? "pb-0" : "pb-28 sm:px-5 lg:px-7")}>{children}</main>
 
       {open && !isTrainingSession ? (
         <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4">
-          <div className="glass-card rounded-[28px] p-3 shadow-2xl">
-            <div className="mb-2 flex items-center justify-between px-2">
-              <strong>Acoes rapidas</strong>
+          <div className="glass-card rounded-[22px] p-3 shadow-2xl">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <strong className="text-sm">Acoes rapidas</strong>
               <button
                 aria-label="Fechar acoes rapidas"
-                className="grid size-9 place-items-center rounded-full bg-white/5 text-[var(--muted)]"
+                className="grid size-8 place-items-center rounded-full bg-white/5 text-[var(--muted)]"
                 onClick={() => setOpen(false)}
               >
                 <X size={18} />
@@ -48,10 +48,10 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   key={action.href}
                   href={action.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-white/5 px-4 py-3 text-sm font-bold text-white"
+                  className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-white/5 px-3 py-2.5 text-sm font-bold text-white"
                 >
-                  <span className="grid size-10 place-items-center rounded-xl bg-[rgba(125,224,71,0.15)] text-[var(--primary)]">
-                    <action.icon size={20} />
+                  <span className="grid size-9 place-items-center rounded-lg bg-[rgba(125,224,71,0.15)] text-[var(--primary)]">
+                    <action.icon size={18} />
                   </span>
                   {action.label}
                 </Link>
@@ -62,7 +62,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       {!isTrainingSession ? (
-        <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071016]/90 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-2xl">
+        <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071016]/92 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl">
           <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
             {navItems.slice(0, 2).map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} />
@@ -70,10 +70,10 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             <button
               aria-label="Abrir acoes rapidas"
               onClick={() => setOpen((value) => !value)}
-              className="mx-auto grid size-16 place-items-center rounded-full border border-[rgba(125,224,71,0.35)] bg-[rgba(125,224,71,0.16)] text-black shadow-[0_0_36px_rgba(125,224,71,0.25)]"
+              className="mx-auto grid size-14 place-items-center rounded-full border border-[rgba(125,224,71,0.35)] bg-[rgba(125,224,71,0.16)] text-black shadow-[0_0_28px_rgba(125,224,71,0.22)]"
             >
-              <span className="grid size-12 place-items-center rounded-full bg-[var(--primary)]">
-                <Plus size={30} strokeWidth={3} />
+              <span className="grid size-10 place-items-center rounded-full bg-[var(--primary)]">
+                <Plus size={25} strokeWidth={3} />
               </span>
             </button>
             {navItems.slice(2).map((item) => (
@@ -98,11 +98,11 @@ function NavLink({
     <Link
       href={item.href}
       className={cn(
-        "grid justify-items-center gap-1 rounded-2xl px-1 py-1 text-xs font-semibold text-[var(--muted)] transition",
+        "grid justify-items-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold text-[var(--muted)] transition",
         active && "text-[var(--primary)]"
       )}
     >
-      <item.icon size={25} strokeWidth={active ? 3 : 2.5} />
+      <item.icon size={22} strokeWidth={active ? 3 : 2.4} />
       <span>{item.label}</span>
     </Link>
   );
