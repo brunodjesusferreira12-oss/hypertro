@@ -1,0 +1,475 @@
+{
+  "imported_count": 0,
+  "missing_count": 117,
+  "imported": [],
+  "missing": [
+    {
+      "name": "Abs Bike ou Abdominal Bike",
+      "slug": "abs-bike-ou-abdominal-bike"
+    },
+    {
+      "name": "Abs Canivete ou Abdominal Canivete",
+      "slug": "abs-canivete-ou-abdominal-canivete"
+    },
+    {
+      "name": "Abs Infra ou Abdominal Infra",
+      "slug": "abs-infra-ou-abdominal-infra"
+    },
+    {
+      "name": "Abs Infra Banco ou Abdominal Infra Banco",
+      "slug": "abs-infra-banco-ou-abdominal-infra-banco"
+    },
+    {
+      "name": "Abs Oblíquo ou Abdominal Oblíquo",
+      "slug": "abs-obliquo-ou-abdominal-obliquo"
+    },
+    {
+      "name": "Abs Supra ou Abdominal Supra",
+      "slug": "abs-supra-ou-abdominal-supra"
+    },
+    {
+      "name": "Abs Supra Banco Declinado ou Abdominal Supra",
+      "slug": "abs-supra-banco-declinado-ou-abdominal-supra"
+    },
+    {
+      "name": "Afundo com Barra",
+      "slug": "afundo-com-barra"
+    },
+    {
+      "name": "Afundo com Halter",
+      "slug": "afundo-com-halter"
+    },
+    {
+      "name": "Afundo no Smith",
+      "slug": "afundo-no-smith"
+    },
+    {
+      "name": "Agachamento",
+      "slug": "agachamento"
+    },
+    {
+      "name": "Agachamento Búlgaro",
+      "slug": "agachamento-bulgaro"
+    },
+    {
+      "name": "Agachamento Hack",
+      "slug": "agachamento-hack"
+    },
+    {
+      "name": "Agachamento Sumô",
+      "slug": "agachamento-sumo"
+    },
+    {
+      "name": "Barra Fixa",
+      "slug": "barra-fixa"
+    },
+    {
+      "name": "Cadeira Abdutora",
+      "slug": "cadeira-abdutora"
+    },
+    {
+      "name": "Cadeira Adutora",
+      "slug": "cadeira-adutora"
+    },
+    {
+      "name": "Cadeira Extensora",
+      "slug": "cadeira-extensora"
+    },
+    {
+      "name": "Cadeira Flexora",
+      "slug": "cadeira-flexora"
+    },
+    {
+      "name": "Crossover Polia Alta",
+      "slug": "crossover-polia-alta"
+    },
+    {
+      "name": "Crossover Polia Baixa",
+      "slug": "crossover-polia-baixa"
+    },
+    {
+      "name": "Crossover Polia Média",
+      "slug": "crossover-polia-media"
+    },
+    {
+      "name": "Crucifixo Declinado",
+      "slug": "crucifixo-declinado"
+    },
+    {
+      "name": "Crucifixo Inclinado",
+      "slug": "crucifixo-inclinado"
+    },
+    {
+      "name": "Crucifixo Inverso ou Crucifixo Invertido Halter",
+      "slug": "crucifixo-inverso-ou-crucifixo-invertido-halter"
+    },
+    {
+      "name": "Crucifixo Inverso no Cross",
+      "slug": "crucifixo-inverso-no-cross"
+    },
+    {
+      "name": "Crucifixo Invertido no Banco 45°",
+      "slug": "crucifixo-invertido-no-banco-45"
+    },
+    {
+      "name": "Crucifixo Máquina / Fly",
+      "slug": "crucifixo-maquina-fly"
+    },
+    {
+      "name": "Crucifixo Reto",
+      "slug": "crucifixo-reto"
+    },
+    {
+      "name": "Desenvolvimento com Halter ou Desenvolvimento",
+      "slug": "desenvolvimento-com-halter-ou-desenvolvimento"
+    },
+    {
+      "name": "Desenvolvimento Militar",
+      "slug": "desenvolvimento-militar"
+    },
+    {
+      "name": "Desenvolvimento no Smith",
+      "slug": "desenvolvimento-no-smith"
+    },
+    {
+      "name": "Elevação Frontal",
+      "slug": "elevacao-frontal"
+    },
+    {
+      "name": "Elevação dos Joelhos na Barra",
+      "slug": "elevacao-dos-joelhos-na-barra"
+    },
+    {
+      "name": "Elevação Lateral",
+      "slug": "elevacao-lateral"
+    },
+    {
+      "name": "Elevação Lateral Banco Inclinado",
+      "slug": "elevacao-lateral-banco-inclinado"
+    },
+    {
+      "name": "Elevação Pélvica Barra",
+      "slug": "elevacao-pelvica-barra"
+    },
+    {
+      "name": "Elevação de Pernas na Barra",
+      "slug": "elevacao-de-pernas-na-barra"
+    },
+    {
+      "name": "Elevação Unilateral Cross",
+      "slug": "elevacao-unilateral-cross"
+    },
+    {
+      "name": "Encolhimento de Ombro",
+      "slug": "encolhimento-de-ombro"
+    },
+    {
+      "name": "Extensão de Tronco no Banco Romano",
+      "slug": "extensao-de-tronco-no-banco-romano"
+    },
+    {
+      "name": "Flexão",
+      "slug": "flexao"
+    },
+    {
+      "name": "Flexão Nórdica",
+      "slug": "flexao-nordica"
+    },
+    {
+      "name": "Giro Russo",
+      "slug": "giro-russo"
+    },
+    {
+      "name": "Glúteos na Máquina",
+      "slug": "gluteos-na-maquina"
+    },
+    {
+      "name": "Glúteos na Polia Baixa ou Glúteos em pé cross",
+      "slug": "gluteos-na-polia-baixa-ou-gluteos-em-pe-cross"
+    },
+    {
+      "name": "Glúteos 4 apoios",
+      "slug": "gluteos-4-apoios"
+    },
+    {
+      "name": "Good Morning",
+      "slug": "good-morning"
+    },
+    {
+      "name": "Leg Press 45°",
+      "slug": "leg-press-45"
+    },
+    {
+      "name": "Leg Press 90°",
+      "slug": "leg-press-90"
+    },
+    {
+      "name": "Levantamento Terra",
+      "slug": "levantamento-terra"
+    },
+    {
+      "name": "Mesa Flexora",
+      "slug": "mesa-flexora"
+    },
+    {
+      "name": "Mountain Climber",
+      "slug": "mountain-climber"
+    },
+    {
+      "name": "Panturrilha em Pé Unilateral com Halter",
+      "slug": "panturrilha-em-pe-unilateral-com-halter"
+    },
+    {
+      "name": "Panturrilha Leg Press",
+      "slug": "panturrilha-leg-press"
+    },
+    {
+      "name": "Panturrilha Sentada",
+      "slug": "panturrilha-sentada"
+    },
+    {
+      "name": "Panturrilha no Smith",
+      "slug": "panturrilha-no-smith"
+    },
+    {
+      "name": "Paralelas",
+      "slug": "paralelas"
+    },
+    {
+      "name": "Passada Banco",
+      "slug": "passada-banco"
+    },
+    {
+      "name": "Passada Halter",
+      "slug": "passada-halter"
+    },
+    {
+      "name": "Ponte",
+      "slug": "ponte"
+    },
+    {
+      "name": "Posterior de Coxa com Bola",
+      "slug": "posterior-de-coxa-com-bola"
+    },
+    {
+      "name": "Posterior de Pernas Máquina",
+      "slug": "posterior-de-pernas-maquina"
+    },
+    {
+      "name": "Prancha",
+      "slug": "prancha"
+    },
+    {
+      "name": "Pulldown",
+      "slug": "pulldown"
+    },
+    {
+      "name": "Puxada Aberta Pulley",
+      "slug": "puxada-aberta-pulley"
+    },
+    {
+      "name": "Puxada Fechada Triângulo Pulley",
+      "slug": "puxada-fechada-triangulo-pulley"
+    },
+    {
+      "name": "Puxada Pulley",
+      "slug": "puxada-pulley"
+    },
+    {
+      "name": "Puxada Supinada",
+      "slug": "puxada-supinada"
+    },
+    {
+      "name": "Remada Alta",
+      "slug": "remada-alta"
+    },
+    {
+      "name": "Remada Banco Inclinado 45°",
+      "slug": "remada-banco-inclinado-45"
+    },
+    {
+      "name": "Remada Cavalinho",
+      "slug": "remada-cavalinho"
+    },
+    {
+      "name": "Remada Curvada Pronada",
+      "slug": "remada-curvada-pronada"
+    },
+    {
+      "name": "Remada Curvada Supinada",
+      "slug": "remada-curvada-supinada"
+    },
+    {
+      "name": "Remada Sentada Aberta",
+      "slug": "remada-sentada-aberta"
+    },
+    {
+      "name": "Remada Sentada Fechada ou Remada Sentada",
+      "slug": "remada-sentada-fechada-ou-remada-sentada"
+    },
+    {
+      "name": "Remada Fechada Máquina",
+      "slug": "remada-fechada-maquina"
+    },
+    {
+      "name": "Rosca Alternada Halter",
+      "slug": "rosca-alternada-halter"
+    },
+    {
+      "name": "Rosca Concentrada",
+      "slug": "rosca-concentrada"
+    },
+    {
+      "name": "Rosca de Punho",
+      "slug": "rosca-de-punho"
+    },
+    {
+      "name": "Rosca de Punho Invertido",
+      "slug": "rosca-de-punho-invertido"
+    },
+    {
+      "name": "Rosca Direta Banco 45°",
+      "slug": "rosca-direta-banco-45"
+    },
+    {
+      "name": "Rosca Direta Barra",
+      "slug": "rosca-direta-barra"
+    },
+    {
+      "name": "Rosca Direta Barra W",
+      "slug": "rosca-direta-barra-w"
+    },
+    {
+      "name": "Rosca Direta Cross",
+      "slug": "rosca-direta-cross"
+    },
+    {
+      "name": "Rosca Inversa Barra",
+      "slug": "rosca-inversa-barra"
+    },
+    {
+      "name": "Rosca Inversa Cross",
+      "slug": "rosca-inversa-cross"
+    },
+    {
+      "name": "Rosca Martelo",
+      "slug": "rosca-martelo"
+    },
+    {
+      "name": "Rosca Martelo Cross",
+      "slug": "rosca-martelo-cross"
+    },
+    {
+      "name": "Rosca Scott",
+      "slug": "rosca-scott"
+    },
+    {
+      "name": "Rosca Spider Banco 45°",
+      "slug": "rosca-spider-banco-45"
+    },
+    {
+      "name": "Rosca T",
+      "slug": "rosca-t"
+    },
+    {
+      "name": "Rotação Lateral Manguito Cross",
+      "slug": "rotacao-lateral-manguito-cross"
+    },
+    {
+      "name": "Serrote",
+      "slug": "serrote"
+    },
+    {
+      "name": "Stiff",
+      "slug": "stiff"
+    },
+    {
+      "name": "Stiff Unilateral Halter",
+      "slug": "stiff-unilateral-halter"
+    },
+    {
+      "name": "Superman",
+      "slug": "superman"
+    },
+    {
+      "name": "Supino Declinado Barra",
+      "slug": "supino-declinado-barra"
+    },
+    {
+      "name": "Supino Declinado Halter",
+      "slug": "supino-declinado-halter"
+    },
+    {
+      "name": "Supino Inclinado Halter",
+      "slug": "supino-inclinado-halter"
+    },
+    {
+      "name": "Supino Inclinado Barra",
+      "slug": "supino-inclinado-barra"
+    },
+    {
+      "name": "Supino Máquina",
+      "slug": "supino-maquina"
+    },
+    {
+      "name": "Supino Reto Barra",
+      "slug": "supino-reto-barra"
+    },
+    {
+      "name": "Supino Reto Halter",
+      "slug": "supino-reto-halter"
+    },
+    {
+      "name": "Suspensão na Barra",
+      "slug": "suspensao-na-barra"
+    },
+    {
+      "name": "Tríceps Banco",
+      "slug": "triceps-banco"
+    },
+    {
+      "name": "Tríceps Barra Cross ou Tríceps Pulley",
+      "slug": "triceps-barra-cross-ou-triceps-pulley"
+    },
+    {
+      "name": "Tríceps Coice",
+      "slug": "triceps-coice"
+    },
+    {
+      "name": "Tríceps Corda Cross",
+      "slug": "triceps-corda-cross"
+    },
+    {
+      "name": "Tríceps Francês no Cross",
+      "slug": "triceps-frances-no-cross"
+    },
+    {
+      "name": "Tríceps Francês Halter",
+      "slug": "triceps-frances-halter"
+    },
+    {
+      "name": "Tríceps Francês Unilateral",
+      "slug": "triceps-frances-unilateral"
+    },
+    {
+      "name": "Tríceps Testa Barra",
+      "slug": "triceps-testa-barra"
+    },
+    {
+      "name": "Tríceps Testa Cross",
+      "slug": "triceps-testa-cross"
+    },
+    {
+      "name": "Voador / Peck Deck",
+      "slug": "voador-peck-deck"
+    },
+    {
+      "name": "Voador Invertido",
+      "slug": "voador-invertido"
+    },
+    {
+      "name": "Wall Sit",
+      "slug": "wall-sit"
+    }
+  ]
+}

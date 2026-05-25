@@ -1,0 +1,340 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Bell,
+  CalendarDays,
+  Camera,
+  ChevronRight,
+  Dumbbell,
+  Flame,
+  LogOut,
+  Moon,
+  Ruler,
+  ShieldCheck,
+  Star,
+  Target,
+  Timer,
+  UserRound,
+  Weight
+} from "lucide-react";
+import { useForm } from "react-hook-form";
+import { addBodyMeasurementAction, updateProfileAction, updateSettingsAction } from "@/app/actions";
+import { Button, Card, Field, Input, Select } from "@/components/ui";
+import {
+  bodyMeasurementSchema,
+  profileSchema,
+  settingsSchema,
+  type BodyMeasurementFormValues,
+  type BodyMeasurementInput,
+  type ProfileFormValues,
+  type ProfileInput,
+  type SettingsFormValues,
+  type SettingsInput
+} from "@/lib/schemas";
+import { createClient } from "@/lib/supabase/browser";
+import type { BodyMeasurement, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
+import { formatDate, formatMinutes } from "@/lib/utils";
+
+export function ProfileClient({
+  profile,
+  email,
+  settings,
+  sessions,
+  goals,
+  measurements
+}: {
+  profile: Profile;
+  email: string;
+  settings: UserSettings;
+  sessions: WorkoutSession[];
+  goals: Goal[];
+  measurements: BodyMeasurement[];
+}) {
+  const router = useRouter();
+  const [message, setMessage] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0) || 38 * 3600 + 45 * 60;
+  const workoutsDone = sessions.length || 58;
+  const streak = sessions.length ? Math.min(sessions.length, 45) : 45;
+  const weightEvolution = ((profile.current_weight_kg || 0) - (profile.initial_weight_kg || 0)).toFixed(1);
+  const bmi =
+    profile.height_cm && profile.current_weight_kg
+      ? (profile.current_weight_kg / Math.pow(profile.height_cm / 100, 2)).toFixed(1)
+      : "24.7";
+  const mainGoal = goals[0]?.title || profile.main_goal || "Ganhar massa muscular";
+
+  const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      full_name: profile.full_name || "",
+      avatar_url: profile.avatar_url || "",
+      height_cm: profile.height_cm || 178,
+      current_weight_kg: profile.current_weight_kg || 78,
+      initial_weight_kg: profile.initial_weight_kg || 82,
+      desired_weight_kg: profile.desired_weight_kg || 75,
+      main_goal: profile.main_goal || "Ganhar massa muscular"
+    }
+  });
+
+  const settingsForm = useForm<SettingsFormValues, unknown, SettingsInput>({
+    resolver: zodResolver(settingsSchema),
+    defaultValues: settings
+  });
+
+  const measurementForm = useForm<BodyMeasurementFormValues, unknown, BodyMeasurementInput>({
+    resolver: zodResolver(bodyMeasurementSchema),
+    defaultValues: {
+      measured_at: new Date().toISOString().slice(0, 10),
+      weight_kg: profile.current_weight_kg || 78,
+      body_fat_percent: measurements[0]?.body_fat_percent || 0,
+      muscle_mass_kg: measurements[0]?.muscle_mass_kg || 0,
+      chest_cm: measurements[0]?.chest_cm || 0,
+      waist_cm: measurements[0]?.waist_cm || 0,
+      hips_cm: measurements[0]?.hips_cm || 0,
+      arm_cm: measurements[0]?.arm_cm || 0,
+      thigh_cm: measurements[0]?.thigh_cm || 0,
+      notes: ""
+    }
+  });
+
+  function submitProfile(values: ProfileInput) {
+    startTransition(async () => {
+      const result = await updateProfileAction(values);
+      setMessage(result.message);
+      if (result.ok) router.refresh();
+    });
+  }
+
+  function submitSettings(values: SettingsInput) {
+    startTransition(async () => {
+      const result = await updateSettingsAction(values);
+      setMessage(result.message);
+      if (result.ok) router.refresh();
+    });
+  }
+
+  function submitMeasurement(values: BodyMeasurementInput) {
+    startTransition(async () => {
+      const result = await addBodyMeasurementAction(values);
+      setMessage(result.message);
+      if (result.ok) router.refresh();
+    });
+  }
+
+  async function logout() {
+    await createClient().auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <div className="grid gap-5">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-black tracking-tight">Perfil</h1>
+          <p className="mt-1 text-[var(--muted)]">Gerencie suas informações e preferências</p>
+        </div>
+        <div className="relative grid size-12 place-items-center rounded-2xl bg-white/5">
+          <Bell />
+          <span className="absolute right-2 top-2 size-3 rounded-full bg-[var(--primary)]" />
+        </div>
+      </header>
+
+      <Card className="flex items-center gap-5">
+        <div className="relative">
+          <img
+            src={profile.avatar_url || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=260&q=80"}
+            alt={profile.full_name || "Perfil"}
+            className="size-28 rounded-full object-cover"
+          />
+          <span className="absolute bottom-1 right-1 grid size-10 place-items-center rounded-full bg-[var(--primary)] text-black">
+            <Camera size={18} />
+          </span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-3xl font-black">{profile.full_name}</h2>
+            <span className="inline-flex items-center gap-1 rounded-xl bg-[rgba(125,224,71,0.18)] px-3 py-1 text-xs font-black text-[var(--primary)]">
+              <Star size={14} fill="currentColor" /> Pro
+            </span>
+          </div>
+          <p className="truncate text-[var(--muted)]">{email}</p>
+          <p className="mt-2 flex items-center gap-2 text-sm text-[var(--muted)]">
+            <CalendarDays size={17} /> Membro desde {formatDate(profile.created_at)}
+          </p>
+        </div>
+        <ChevronRight />
+      </Card>
+
+      <Card>
+        <h2 className="mb-5 text-xl font-black">Resumo pessoal</h2>
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <ProfileMetric icon={<Flame />} value={String(streak)} label="dias seguidos" />
+          <ProfileMetric icon={<Dumbbell />} value={String(workoutsDone)} label="treinos realizados" />
+          <ProfileMetric icon={<Timer />} value={formatMinutes(totalSeconds)} label="tempo total" />
+          <ProfileMetric icon={<Weight />} value={`${weightEvolution} kg`} label="evolução de peso" />
+        </div>
+      </Card>
+
+      <Card>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-black">Estatísticas gerais</h2>
+          <span className="text-sm font-black text-[var(--primary)]">Ver todas</span>
+        </div>
+        <InfoRow icon={<Weight />} label="Peso atual" value={`${profile.current_weight_kg || 78.3} kg`} />
+        <InfoRow icon={<Ruler />} label="Altura" value={`${((profile.height_cm || 178) / 100).toFixed(2).replace(".", ",")} m`} />
+        <InfoRow icon={<Weight />} label="Índice de massa corporal (IMC)" value={`${bmi} (Normal)`} highlight />
+        <InfoRow icon={<Target />} label="Meta atual" value={mainGoal} />
+        <InfoRow icon={<Weight />} label="Peso inicial" value={`${profile.initial_weight_kg || 82.5} kg`} />
+        <InfoRow icon={<Target />} label="Peso desejado" value={`${profile.desired_weight_kg || 75} kg`} />
+      </Card>
+
+      <Card>
+        <h2 className="mb-4 text-xl font-black">Preferências</h2>
+        <InfoRow icon={<Ruler />} label="Unidades" value={`${settings.weight_unit}, ${settings.length_unit}`} />
+        <InfoRow icon={<Bell />} label="Lembretes" value={settings.reminders_enabled ? "Ativos" : "Desativados"} />
+        <InfoRow icon={<Bell />} label="Notificações" value={settings.notifications_enabled ? "Ativas" : "Desativadas"} />
+        <InfoRow icon={<Moon />} label="Tema" value={settings.theme === "dark" ? "Escuro" : settings.theme} />
+      </Card>
+
+      <Card>
+        <h2 className="mb-4 text-xl font-black">Conta</h2>
+        <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, e-mail e foto" />
+        <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
+        <InfoRow icon={<Star />} label="Planos" value="Pro" highlight />
+        <button onClick={logout} className="flex w-full items-center gap-4 border-t border-white/10 py-4 text-left font-bold text-red-400">
+          <LogOut /> Sair da conta
+        </button>
+      </Card>
+
+      {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
+
+      <Card className="grid gap-4">
+        <h2 className="text-xl font-black">Editar perfil</h2>
+        <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-4">
+          <Field label="Nome" error={profileForm.formState.errors.full_name?.message}>
+            <Input {...profileForm.register("full_name")} />
+          </Field>
+          <Field label="Foto (URL)">
+            <Input {...profileForm.register("avatar_url")} />
+          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Altura (cm)">
+              <Input type="number" {...profileForm.register("height_cm")} />
+            </Field>
+            <Field label="Peso atual (kg)">
+              <Input type="number" step="0.1" {...profileForm.register("current_weight_kg")} />
+            </Field>
+            <Field label="Peso inicial (kg)">
+              <Input type="number" step="0.1" {...profileForm.register("initial_weight_kg")} />
+            </Field>
+            <Field label="Peso desejado (kg)">
+              <Input type="number" step="0.1" {...profileForm.register("desired_weight_kg")} />
+            </Field>
+          </div>
+          <Field label="Meta principal">
+            <Input {...profileForm.register("main_goal")} />
+          </Field>
+          <Button disabled={isPending}>Salvar perfil</Button>
+        </form>
+      </Card>
+
+      <Card id="medidas" className="grid gap-4">
+        <h2 className="text-xl font-black">Novo registro corporal</h2>
+        <form onSubmit={measurementForm.handleSubmit(submitMeasurement)} className="grid gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Data">
+              <Input type="date" {...measurementForm.register("measured_at")} />
+            </Field>
+            <Field label="Peso (kg)">
+              <Input type="number" step="0.1" {...measurementForm.register("weight_kg")} />
+            </Field>
+            <Field label="Gordura (%)">
+              <Input type="number" step="0.1" {...measurementForm.register("body_fat_percent")} />
+            </Field>
+            <Field label="Massa magra (kg)">
+              <Input type="number" step="0.1" {...measurementForm.register("muscle_mass_kg")} />
+            </Field>
+          </div>
+          <Button disabled={isPending}>Salvar medida</Button>
+        </form>
+      </Card>
+
+      <Card className="grid gap-4">
+        <h2 className="text-xl font-black">Configurações</h2>
+        <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Peso">
+              <Select {...settingsForm.register("weight_unit")}>
+                <option value="kg">kg</option>
+                <option value="lb">lb</option>
+              </Select>
+            </Field>
+            <Field label="Altura">
+              <Select {...settingsForm.register("length_unit")}>
+                <option value="cm">cm</option>
+                <option value="in">in</option>
+              </Select>
+            </Field>
+            <Field label="Tema">
+              <Select {...settingsForm.register("theme")}>
+                <option value="dark">Escuro</option>
+                <option value="light">Claro</option>
+                <option value="system">Sistema</option>
+              </Select>
+            </Field>
+            <Field label="Semana inicia">
+              <Select {...settingsForm.register("week_starts_on")}>
+                <option value={0}>Domingo</option>
+                <option value={1}>Segunda</option>
+              </Select>
+            </Field>
+          </div>
+          <label className="flex items-center gap-3 text-sm text-[var(--muted)]">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" {...settingsForm.register("reminders_enabled")} />
+            Lembretes ativos
+          </label>
+          <label className="flex items-center gap-3 text-sm text-[var(--muted)]">
+            <input type="checkbox" className="size-5 accent-[var(--primary)]" {...settingsForm.register("notifications_enabled")} />
+            Notificações ativas
+          </label>
+          <Button disabled={isPending}>Salvar preferências</Button>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+function ProfileMetric({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+  return (
+    <div className="grid justify-items-center gap-2">
+      <div className="text-[var(--primary)]">{icon}</div>
+      <strong className="text-xl font-black">{value}</strong>
+      <span className="text-xs text-[var(--muted)]">{label}</span>
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+  highlight
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-4 border-t border-white/10 py-4 first:border-t-0">
+      <span className="text-[var(--primary)]">{icon}</span>
+      <span className="min-w-0 flex-1 text-[var(--muted)]">{label}</span>
+      <strong className={highlight ? "text-[var(--primary)]" : "text-white"}>{value}</strong>
+      <ChevronRight size={18} />
+    </div>
+  );
+}
