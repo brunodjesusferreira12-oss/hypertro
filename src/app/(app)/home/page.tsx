@@ -4,7 +4,29 @@ import { Bell, CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Play, Target
 import { SideMenu } from "@/components/layout/side-menu";
 import { Card, Metric, SectionTitle } from "@/components/ui";
 import { demoImages, getAuthenticatedUser, getHomeData } from "@/lib/data";
-import { estimateKcal, formatMinutes, getGoalProgress, weekDays } from "@/lib/utils";
+import { estimateKcal, getGoalProgress, weekDays } from "@/lib/utils";
+
+function localDayKey(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Fortaleza",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+}
+
+function getCurrentStreak(sessions: { started_at: string }[]) {
+  const trainedDays = new Set(sessions.map((session) => localDayKey(new Date(session.started_at))));
+  let streak = 0;
+  const cursor = new Date();
+
+  while (trainedDays.has(localDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
 
 export default async function HomePage() {
   const user = await getAuthenticatedUser();
@@ -13,17 +35,22 @@ export default async function HomePage() {
   const data = await getHomeData(user);
   const firstName = data.profile.full_name?.split(" ")[0] || "Atleta";
   const today = new Date();
-  const todaySessions = data.sessions.filter((session) => new Date(session.started_at).toDateString() === today.toDateString());
+  const todayKey = localDayKey(today);
+  const todaySessions = data.sessions.filter((session) => localDayKey(new Date(session.started_at)) === todayKey);
+  const todaySessionIds = new Set(todaySessions.map((session) => session.id));
+  const todaySets = data.sessionSets.filter((set) => todaySessionIds.has(set.session_id));
   const todaySeconds = todaySessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
-  const todayMinutes = todaySeconds ? Math.round(todaySeconds / 60) : data.displayWorkout.estimated_duration_minutes || 45;
-  const kcal = todaySeconds ? estimateKcal(todaySeconds) : 320;
-  const exercisesDone = data.displayWorkout.workout_exercises?.length || data.exercises.length || 5;
-  const completedGoals = data.goals.filter((goal) => goal.status === "completed").length || 2;
+  const todayMinutes = Math.round(todaySeconds / 60);
+  const kcal = estimateKcal(todaySeconds, data.profile.current_weight_kg || 75);
+  const exercisesDone = new Set(todaySets.map((set) => set.exercise_id)).size;
+  const completedGoals = data.goals.filter((goal) => goal.status === "completed").length;
+  const totalGoals = data.goals.length;
   const weeklyDone = data.sessions.filter((session) => {
     const started = new Date(session.started_at);
     const diff = today.getTime() - started.getTime();
     return diff <= 7 * 24 * 60 * 60 * 1000;
-  }).length || 4;
+  }).length;
+  const streak = getCurrentStreak(data.sessions);
   const mainGoal = data.goals[0];
   const goalProgress = mainGoal ? getGoalProgress(mainGoal.start_value, mainGoal.current_value, mainGoal.target_value) : 0;
 
@@ -71,7 +98,7 @@ export default async function HomePage() {
           <Metric label="kcal queimadas" value={String(kcal)} icon={<Flame size={20} fill="currentColor" />} />
           <Metric label="min de treino" value={String(todayMinutes)} icon={<Clock3 size={20} />} color="var(--info)" />
           <Metric label="exercicios" value={String(exercisesDone)} icon={<Dumbbell size={20} />} color="var(--purple)" />
-          <Metric label="metas concluidas" value={`${completedGoals}/${Math.max(data.goals.length, 3)}`} icon={<Target size={20} />} color="var(--warning)" />
+          <Metric label="metas concluidas" value={`${completedGoals}/${totalGoals}`} icon={<Target size={20} />} color="var(--warning)" />
         </div>
       </Card>
 
@@ -127,7 +154,7 @@ export default async function HomePage() {
               <Flame className="text-[var(--warning)]" size={17} fill="currentColor" />
               Sequencia atual
             </div>
-            <p className="text-2xl font-black text-[var(--warning)]">7</p>
+            <p className="text-2xl font-black text-[var(--warning)]">{streak}</p>
             <p className="text-xs text-white">dias consecutivos</p>
             <div className="mt-3 h-1.5 rounded-full bg-white/10">
               <div className="h-full w-[86%] rounded-full bg-[var(--warning)]" />

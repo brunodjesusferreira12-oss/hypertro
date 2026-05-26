@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { demoGoals, demoImages, demoProfile, demoWorkout } from "@/lib/demo-data";
+import { demoImages, demoProfile, demoWorkout } from "@/lib/demo-data";
 import type {
   BodyMeasurement,
   ConnectedAccount,
@@ -21,6 +21,7 @@ export type HomeData = {
   hasRealWorkout: boolean;
   goals: Goal[];
   sessions: WorkoutSession[];
+  sessionSets: WorkoutSessionSet[];
   exercises: Exercise[];
 };
 
@@ -238,12 +239,25 @@ export async function getRecentSessions(userId: string, limit = 30): Promise<Wor
   return (data as WorkoutSession[] | null) || [];
 }
 
+export async function getRecentSessionSets(userId: string, limit = 500): Promise<WorkoutSessionSet[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("workout_session_sets")
+    .select("*")
+    .eq("user_id", userId)
+    .order("completed_at", { ascending: false })
+    .limit(limit);
+
+  return (data as WorkoutSessionSet[] | null) || [];
+}
+
 export async function getHomeData(user: User): Promise<HomeData> {
-  const [profile, workouts, goals, sessions, exercises] = await Promise.all([
+  const [profile, workouts, goals, sessions, sessionSets, exercises] = await Promise.all([
     ensureProfile(user),
     getWorkouts(user.id),
     getGoals(user.id),
     getRecentSessions(user.id),
+    getRecentSessionSets(user.id),
     getExercises(user.id)
   ]);
 
@@ -252,8 +266,9 @@ export async function getHomeData(user: User): Promise<HomeData> {
     workouts,
     displayWorkout: workouts[0] || demoWorkout,
     hasRealWorkout: workouts.length > 0,
-    goals: goals.length > 0 ? goals : demoGoals,
+    goals,
     sessions,
+    sessionSets,
     exercises
   };
 }

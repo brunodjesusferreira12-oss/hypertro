@@ -39,6 +39,10 @@ export function getGoalProgress(start: number, current: number, target: number) 
   return Math.max(0, Math.min(100, Math.round(progress)));
 }
 
-export function estimateKcal(durationSeconds: number, intensity = 7) {
-  return Math.round((durationSeconds / 60) * intensity);
+export function estimateKcal(durationSeconds: number, weightKg = 75, met = 5) {
+  if (!durationSeconds || !weightKg) return 0;
+
+  const minutes = durationSeconds / 60;
+
+  return Math.round(((met * 3.5 * weightKg) / 200) * minutes);
 }
