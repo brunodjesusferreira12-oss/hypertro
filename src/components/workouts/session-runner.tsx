@@ -174,9 +174,10 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   const timerProgress = Math.max(7, Math.min(100, displayProgress));
   const progressWidth = `${Math.max(displayProgress, 7)}%`;
   const subtitle = workout.objective ? `Treino • ${workout.objective}` : "Treino • Hypertro";
+  const completedSetsLabel = completedSets === 1 ? "1 serie salva" : `${completedSets} series salvas`;
 
   return (
-    <div className="-mx-3.5 min-h-dvh overscroll-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[13.5rem] pt-[max(1rem,env(safe-area-inset-top))]">
+    <div className="-mx-3.5 min-h-dvh overscroll-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[17rem] pt-[max(1rem,env(safe-area-inset-top))]">
       <header className="grid gap-5">
         <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
           <button onClick={() => router.back()} className="grid size-11 place-items-center rounded-2xl text-white">
@@ -294,6 +295,18 @@ export function SessionRunner({ workout }: { workout: Workout }) {
               <ChevronRight size={27} />
             </button>
           </div>
+
+          {progress < 100 && completedSets > 0 ? (
+            <button
+              type="button"
+              onClick={finishWorkout}
+              disabled={isPending}
+              className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 text-sm font-black text-white transition hover:border-[rgba(125,224,71,0.3)] hover:bg-white/10 disabled:opacity-60"
+            >
+              Finalizar treino agora
+              <span className="text-xs font-semibold text-[var(--muted)]">({completedSetsLabel})</span>
+            </button>
+          ) : null}
         </div>
       </div>
 
