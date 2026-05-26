@@ -19,6 +19,7 @@ import {
   type SettingsInput,
   type WorkoutInput
 } from "@/lib/schemas";
+import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/strava";
 import { splitTextList } from "@/lib/utils";
 
 export type ActionResult = {
@@ -512,8 +513,35 @@ export async function completeWorkoutSessionAction(input: CompleteWorkoutSession
 
   if (setsError) return { ok: false, message: setsError.message };
 
+  const stravaResult = await exportWorkoutSessionToStrava({
+    supabase,
+    userId: user.id,
+    sessionId: session.id as string,
+    workoutId: values.workout_id,
+    startedAt: values.started_at,
+    durationSeconds: values.duration_seconds,
+    sets: values.sets
+  });
+
   revalidatePath("/home");
   revalidatePath("/statistics");
   revalidatePath("/workouts");
-  return { ok: true, message: "Treino finalizado e historico salvo." };
+  revalidatePath("/profile");
+  return { ok: true, message: getWorkoutCompletionMessage(stravaResult) };
+}
+
+function getWorkoutCompletionMessage(stravaResult: StravaExportResult) {
+  if (stravaResult.status === "exported") {
+    return "Treino finalizado, historico salvo e enviado ao Strava.";
+  }
+
+  if (stravaResult.status === "skipped" && stravaResult.reason === "missing_write_scope") {
+    return "Treino salvo. Reconecte o Strava no perfil para liberar envio automatico.";
+  }
+
+  if (stravaResult.status === "failed") {
+    return "Treino salvo. Nao consegui enviar ao Strava agora; tente reconectar pelo perfil.";
+  }
+
+  return "Treino finalizado e historico salvo.";
 }

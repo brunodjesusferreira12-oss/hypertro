@@ -4,7 +4,7 @@ import { getStravaConfig, isStravaConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 const STRAVA_STATE_COOKIE = "hypertro_strava_state";
-const STRAVA_SCOPES = ["read", "activity:read_all"];
+const STRAVA_SCOPES = ["read", "activity:read_all", "activity:write"];
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -24,11 +24,12 @@ export async function GET(request: NextRequest) {
   const state = crypto.randomUUID();
   const redirectUri = new URL("/api/strava/callback", request.nextUrl.origin).toString();
   const authorizeUrl = new URL("https://www.strava.com/oauth/authorize");
+  const forceApproval = request.nextUrl.searchParams.get("force") === "true";
 
   authorizeUrl.searchParams.set("client_id", clientId);
   authorizeUrl.searchParams.set("redirect_uri", redirectUri);
   authorizeUrl.searchParams.set("response_type", "code");
-  authorizeUrl.searchParams.set("approval_prompt", "auto");
+  authorizeUrl.searchParams.set("approval_prompt", forceApproval ? "force" : "auto");
   authorizeUrl.searchParams.set("scope", STRAVA_SCOPES.join(","));
   authorizeUrl.searchParams.set("state", state);
 

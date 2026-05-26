@@ -4,13 +4,14 @@ import { getStravaConfig, isStravaConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 const STRAVA_STATE_COOKIE = "hypertro_strava_state";
-const STRAVA_SCOPES = ["read", "activity:read_all"];
+const STRAVA_SCOPES = ["read", "activity:read_all", "activity:write"];
 
 type StravaTokenResponse = {
   token_type?: string;
   expires_at?: number;
   refresh_token?: string;
   access_token?: string;
+  scope?: string;
   athlete?: {
     id?: number;
     firstname?: string;
@@ -50,17 +51,18 @@ export async function GET(request: NextRequest) {
   }
 
   const { clientId, clientSecret } = getStravaConfig();
+  const tokenRequest = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    code,
+    grant_type: "authorization_code"
+  });
   const tokenResponse = await fetch("https://www.strava.com/oauth/token", {
     method: "POST",
     headers: {
-      "content-type": "application/json"
+      "content-type": "application/x-www-form-urlencoded"
     },
-    body: JSON.stringify({
-      client_id: clientId,
-      client_secret: clientSecret,
-      code,
-      grant_type: "authorization_code"
-    })
+    body: tokenRequest
   });
 
   if (!tokenResponse.ok) {
@@ -78,6 +80,7 @@ export async function GET(request: NextRequest) {
   }
 
   const displayName = [athlete?.firstname, athlete?.lastname].filter(Boolean).join(" ") || "Atleta Strava";
+  const grantedScopes = token.scope ? token.scope.split(",").map((scope) => scope.trim()).filter(Boolean) : STRAVA_SCOPES;
   const { error } = await supabase.from("connected_accounts").upsert(
     {
       user_id: user.id,
@@ -85,7 +88,7 @@ export async function GET(request: NextRequest) {
       provider_user_id: providerUserId,
       display_name: displayName,
       avatar_url: athlete?.profile_medium || athlete?.profile || null,
-      scopes: STRAVA_SCOPES,
+      scopes: grantedScopes,
       access_token: token.access_token,
       refresh_token: token.refresh_token || null,
       token_type: token.token_type || "Bearer",

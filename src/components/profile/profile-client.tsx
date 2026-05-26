@@ -84,6 +84,7 @@ export function ProfileClient({
       : "24.7";
   const mainGoal = goals[0]?.title || profile.main_goal || "Ganhar massa muscular";
   const stravaAccount = connectedAccounts.find((account) => account.provider === "strava");
+  const stravaNeedsWriteScope = Boolean(stravaAccount && !stravaAccount.scopes?.includes("activity:write"));
   const stravaMessage = getStravaStatusMessage(searchParams.get("strava"));
 
   const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
@@ -322,7 +323,7 @@ export function ProfileClient({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-black">Strava</h3>
                 <span className={stravaAccount ? "text-xs font-black text-[var(--primary)]" : "text-xs font-bold text-[var(--muted)]"}>
-                  {stravaAccount ? "Conectado" : "Desconectado"}
+                  {stravaNeedsWriteScope ? "Atualizar permissao" : stravaAccount ? "Conectado" : "Desconectado"}
                 </span>
               </div>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
@@ -330,16 +331,31 @@ export function ProfileClient({
                   ? `Conta vinculada${stravaAccount.display_name ? `: ${stravaAccount.display_name}` : ""}.`
                   : "Conecte para preparar importação de corrida, bike e cardio nas estatísticas."}
               </p>
+              {stravaNeedsWriteScope ? (
+                <p className="mt-2 rounded-xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
+                  Permissao activity:write pendente. Atualize para enviar treinos automaticamente.
+                </p>
+              ) : null}
               <div className="mt-3 flex gap-2">
                 {stravaAccount ? (
-                  <button
-                    type="button"
-                    onClick={disconnectStrava}
-                    disabled={isPending}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-black text-white transition hover:bg-white/10 disabled:opacity-60"
-                  >
-                    <Unlink size={16} /> Desconectar
-                  </button>
+                  <>
+                    {stravaNeedsWriteScope ? (
+                      <a
+                        href="/api/strava/connect?force=true"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
+                      >
+                        <Link2 size={16} /> Atualizar permissao
+                      </a>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={disconnectStrava}
+                      disabled={isPending}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-black text-white transition hover:bg-white/10 disabled:opacity-60"
+                    >
+                      <Unlink size={16} /> Desconectar
+                    </button>
+                  </>
                 ) : (
                   <a
                     href="/api/strava/connect"

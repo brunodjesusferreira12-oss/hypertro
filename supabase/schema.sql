@@ -161,10 +161,17 @@ create table if not exists public.workout_sessions (
   duration_seconds integer check (duration_seconds is null or duration_seconds >= 0),
   status public.session_status not null default 'in_progress',
   notes text,
+  strava_activity_id text,
+  strava_exported_at timestamptz,
+  strava_export_error text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint workout_sessions_time_valid check (ended_at is null or ended_at >= started_at)
 );
+
+alter table public.workout_sessions add column if not exists strava_activity_id text;
+alter table public.workout_sessions add column if not exists strava_exported_at timestamptz;
+alter table public.workout_sessions add column if not exists strava_export_error text;
 
 create table if not exists public.workout_session_sets (
   id uuid primary key default gen_random_uuid(),
@@ -284,6 +291,7 @@ create index if not exists workouts_user_id_idx on public.workouts(user_id);
 create index if not exists workout_exercises_workout_idx on public.workout_exercises(workout_id, position);
 create index if not exists workout_exercises_user_idx on public.workout_exercises(user_id);
 create index if not exists workout_sessions_user_started_idx on public.workout_sessions(user_id, started_at desc);
+create index if not exists workout_sessions_strava_activity_idx on public.workout_sessions(strava_activity_id) where strava_activity_id is not null;
 create index if not exists workout_session_sets_session_idx on public.workout_session_sets(session_id);
 create index if not exists workout_session_sets_user_completed_idx on public.workout_session_sets(user_id, completed_at desc);
 create index if not exists body_measurements_user_measured_idx on public.body_measurements(user_id, measured_at desc);

@@ -79,6 +79,9 @@ export type WorkoutSession = {
   duration_seconds: number | null;
   status: "in_progress" | "completed" | "cancelled";
   notes: string | null;
+  strava_activity_id?: string | null;
+  strava_exported_at?: string | null;
+  strava_export_error?: string | null;
   created_at: string;
   updated_at: string;
 };
