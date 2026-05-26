@@ -46,6 +46,7 @@ import {
   type SettingsFormValues,
   type SettingsInput
 } from "@/lib/schemas";
+import { normalizeStravaScopes, STRAVA_WRITE_SCOPE } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/browser";
 import type { BodyMeasurement, ConnectedAccount, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
 import { formatDate, formatMinutes } from "@/lib/utils";
@@ -84,7 +85,8 @@ export function ProfileClient({
       : "24.7";
   const mainGoal = goals[0]?.title || profile.main_goal || "Ganhar massa muscular";
   const stravaAccount = connectedAccounts.find((account) => account.provider === "strava");
-  const stravaNeedsWriteScope = Boolean(stravaAccount && !stravaAccount.scopes?.includes("activity:write"));
+  const stravaScopes = normalizeStravaScopes(stravaAccount?.scopes);
+  const stravaNeedsWriteScope = Boolean(stravaAccount && !stravaScopes.includes(STRAVA_WRITE_SCOPE));
   const stravaMessage = getStravaStatusMessage(searchParams.get("strava"));
 
   const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
@@ -333,6 +335,11 @@ export function ProfileClient({
                   ? `Conta vinculada${stravaAccount.display_name ? `: ${stravaAccount.display_name}` : ""}.`
                   : "Conecte para preparar importação de corrida, bike e cardio nas estatísticas."}
               </p>
+              {stravaAccount ? (
+                <p className="mt-1 text-[11px] leading-5 text-[var(--muted-strong)]">
+                  Permissoes: {stravaScopes.length > 0 ? stravaScopes.join(", ") : "nao informadas"}
+                </p>
+              ) : null}
               {stravaNeedsWriteScope ? (
                 <p className="mt-2 rounded-xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
                   Permissao activity:write pendente. Atualize para enviar treinos automaticamente.

@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getStravaConfig, isStravaConfigured } from "@/lib/env";
+import { normalizeStravaScopes } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/server";
 
 const STRAVA_STATE_COOKIE = "hypertro_strava_state";
-const STRAVA_SCOPES = ["read", "activity:read_all", "activity:write"];
 
 type StravaTokenResponse = {
   token_type?: string;
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
   }
 
   const displayName = [athlete?.firstname, athlete?.lastname].filter(Boolean).join(" ") || "Atleta Strava";
-  const grantedScopes = token.scope ? token.scope.split(",").map((scope) => scope.trim()).filter(Boolean) : STRAVA_SCOPES;
+  const grantedScopes = normalizeStravaScopes([requestUrl.searchParams.get("scope"), token.scope]);
   const { error } = await supabase.from("connected_accounts").upsert(
     {
       user_id: user.id,

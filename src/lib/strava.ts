@@ -1,6 +1,7 @@
 import { getStravaConfig } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import type { CompleteWorkoutSessionInput } from "@/lib/schemas";
+import { hasStravaScope, STRAVA_WRITE_SCOPE } from "@/lib/strava-scopes";
 import type { ConnectedAccount } from "@/lib/types";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -50,7 +51,7 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
     return { status: "skipped", reason: "not_connected" };
   }
 
-  if (!account.scopes?.includes("activity:write")) {
+  if (!hasStravaScope(account.scopes, STRAVA_WRITE_SCOPE)) {
     return { status: "skipped", reason: "missing_write_scope" };
   }
 

@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getStravaConfig, isStravaConfigured } from "@/lib/env";
+import { REQUIRED_STRAVA_SCOPES } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/server";
 
 const STRAVA_STATE_COOKIE = "hypertro_strava_state";
-const STRAVA_SCOPES = ["read", "activity:read_all", "activity:write"];
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   authorizeUrl.searchParams.set("redirect_uri", redirectUri);
   authorizeUrl.searchParams.set("response_type", "code");
   authorizeUrl.searchParams.set("approval_prompt", forceApproval ? "force" : "auto");
-  authorizeUrl.searchParams.set("scope", STRAVA_SCOPES.join(","));
+  authorizeUrl.searchParams.set("scope", REQUIRED_STRAVA_SCOPES.join(","));
   authorizeUrl.searchParams.set("state", state);
 
   const cookieStore = await cookies();
