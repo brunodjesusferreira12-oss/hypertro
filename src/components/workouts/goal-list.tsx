@@ -53,7 +53,7 @@ export function GoalList({ goals }: { goals: Goal[] }) {
             <div className="flex items-center justify-between text-sm text-[var(--muted)]">
               <span>{progress}% concluído</span>
               <div className="flex gap-2">
-                <Link href={`/goals/${goal.id}/edit`} className="grid size-10 place-items-center rounded-full bg-white/5">
+                <Link href={`/goals/${goal.id}/edit`} prefetch={false} className="grid size-10 place-items-center rounded-full bg-white/5">
                   <Pencil size={18} />
                 </Link>
                 <button

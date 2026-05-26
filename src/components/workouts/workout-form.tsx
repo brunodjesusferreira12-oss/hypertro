@@ -249,7 +249,13 @@ export function WorkoutForm({
                         >
                           <input type="checkbox" value={exercise.id} className="sr-only" {...register("exercise_ids")} />
                           {exerciseThumbnail(exercise.video_url, exercise.image_url) ? (
-                            <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-12 rounded-xl object-cover" />
+                            <img
+                              src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="size-12 rounded-xl object-cover"
+                            />
                           ) : (
                             <span className="grid size-12 place-items-center rounded-xl bg-black/20 text-[var(--primary)]">
                               <Dumbbell size={20} />

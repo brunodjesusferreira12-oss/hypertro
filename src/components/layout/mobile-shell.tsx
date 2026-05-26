@@ -31,7 +31,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
       {open && !isTrainingSession ? (
         <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4">
-          <div className="glass-card rounded-[22px] p-3 shadow-2xl">
+          <div className="glass-card rounded-[22px] p-3 shadow-xl">
             <div className="mb-2 flex items-center justify-between px-1">
               <strong className="text-sm">Acoes rapidas</strong>
               <button
@@ -62,7 +62,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       {!isTrainingSession ? (
-        <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071016]/92 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl">
+        <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071016]/97 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-lg">
           <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
             {navItems.slice(0, 2).map((item) => (
               <NavLink key={item.href} item={item} pathname={pathname} />

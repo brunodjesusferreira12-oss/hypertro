@@ -80,6 +80,8 @@ export default async function HomePage() {
         <img
           src={data.profile.avatar_url || demoImages.avatar}
           alt={data.profile.full_name || "Perfil"}
+          loading="eager"
+          decoding="async"
           className="size-11 rounded-xl object-cover"
         />
       </header>
@@ -104,7 +106,13 @@ export default async function HomePage() {
 
       <section className="relative overflow-hidden rounded-[22px] border border-[rgba(125,224,71,0.35)] bg-[#07150f] p-4 green-glow">
         <div className="absolute inset-0 bg-gradient-to-r from-[#06120d] via-[#0b361e] to-transparent" />
-        <img src={demoImages.chest} alt="" className="absolute bottom-0 right-0 h-full w-[58%] object-cover opacity-70 mix-blend-screen" />
+        <img
+          src={demoImages.chest}
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="absolute bottom-0 right-0 h-full w-[58%] object-cover opacity-70 mix-blend-screen"
+        />
         <div className="relative z-10 grid max-w-[62%] gap-2.5">
           <p className="text-sm font-black text-[var(--primary)]">Treino de hoje</p>
           <h2 className="text-[1.45rem] font-black leading-tight tracking-tight">{data.displayWorkout.name}</h2>
@@ -184,6 +192,8 @@ export default async function HomePage() {
                 <img
                   src={isReal ? [demoImages.back, demoImages.legs, demoImages.shoulders][index % 3] : workout.image}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="size-16 rounded-xl object-cover"
                 />
                 <div className="min-w-0 flex-1">

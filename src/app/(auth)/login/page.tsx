@@ -17,6 +17,8 @@ export default async function LoginPage() {
         <img
           src="/auth-hero.png"
           alt=""
+          loading="eager"
+          decoding="async"
           className="absolute right-[-16%] top-[2.1rem] h-[55%] w-[86%] object-cover object-top opacity-95 saturate-[1.05]"
         />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_15%,rgba(125,224,71,0.16),transparent_23rem)]" />

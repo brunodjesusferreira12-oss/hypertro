@@ -244,6 +244,8 @@ export function ProfileClient({
           <img
             src={avatarPreviewUrl}
             alt={profile.full_name || "Perfil"}
+            loading="eager"
+            decoding="async"
             className="size-20 rounded-full object-cover ring-1 ring-white/10 transition group-hover:ring-[var(--primary)]"
           />
           <span className="absolute bottom-0.5 right-0.5 grid size-8 place-items-center rounded-full bg-[var(--primary)] text-black">

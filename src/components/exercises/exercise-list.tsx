@@ -151,7 +151,13 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
                   {group.exercises.map((exercise) => (
                     <div key={exercise.id} className="flex items-center gap-3 rounded-xl bg-white/5 p-2.5">
                       {exerciseThumbnail(exercise.video_url, exercise.image_url) ? (
-                        <img src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""} alt="" className="size-16 rounded-xl object-cover" />
+                        <img
+                          src={exerciseThumbnail(exercise.video_url, exercise.image_url) || ""}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="size-16 rounded-xl object-cover"
+                        />
                       ) : (
                         <div className="grid size-16 place-items-center rounded-xl bg-[rgba(125,224,71,0.12)] text-[var(--primary)]">
                           <Dumbbell />
@@ -170,7 +176,11 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
                       </div>
                       {!exercise.is_system ? (
                         <div className="flex gap-2">
-                          <Link href={`/exercises/${exercise.id}/edit`} className="grid size-10 place-items-center rounded-full bg-white/5 text-[var(--muted)]">
+                          <Link
+                            href={`/exercises/${exercise.id}/edit`}
+                            prefetch={false}
+                            className="grid size-10 place-items-center rounded-full bg-white/5 text-[var(--muted)]"
+                          >
                             <Pencil size={18} />
                           </Link>
                           <button

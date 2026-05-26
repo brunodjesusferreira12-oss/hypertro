@@ -39,7 +39,11 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
               <h2 className="text-lg font-black tracking-tight">{workout.name}</h2>
               <p className="text-xs text-[var(--muted)]">{workout.objective || "Treino personalizado"}</p>
             </div>
-            <Link href={`/workouts/${workout.id}/session`} className="grid size-12 place-items-center rounded-full bg-[var(--primary)] text-black">
+            <Link
+              href={`/workouts/${workout.id}/session`}
+              prefetch={false}
+              className="grid size-12 place-items-center rounded-full bg-[var(--primary)] text-black"
+            >
               <Play size={18} fill="currentColor" />
             </Link>
           </div>
@@ -73,7 +77,11 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
               Descanso padrao: {workout.workout_exercises?.[0]?.rest_seconds || 90}s
             </div>
             <div className="flex gap-2">
-              <Link href={`/workouts/${workout.id}/edit`} className="grid size-10 place-items-center rounded-full bg-white/5 text-[var(--muted)]">
+              <Link
+                href={`/workouts/${workout.id}/edit`}
+                prefetch={false}
+                className="grid size-10 place-items-center rounded-full bg-white/5 text-[var(--muted)]"
+              >
                 <Pencil size={18} />
               </Link>
               <button
@@ -84,7 +92,11 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
               >
                 <Trash2 size={18} />
               </button>
-              <Link href={`/workouts/${workout.id}/session`} className="grid size-10 place-items-center rounded-full border border-white/10">
+              <Link
+                href={`/workouts/${workout.id}/session`}
+                prefetch={false}
+                className="grid size-10 place-items-center rounded-full border border-white/10"
+              >
                 <ChevronRight size={20} />
               </Link>
             </div>

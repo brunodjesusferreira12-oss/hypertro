@@ -90,7 +90,13 @@ export function SideMenu({
             </button>
 
             <Link href="/profile" onClick={() => setOpen(false)} className="mb-10 flex items-center gap-4">
-              <img src={avatarUrl} alt={profileName} className="size-[74px] rounded-full object-cover ring-1 ring-white/10" />
+              <img
+                src={avatarUrl}
+                alt={profileName}
+                loading="lazy"
+                decoding="async"
+                className="size-[74px] rounded-full object-cover ring-1 ring-white/10"
+              />
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-xl font-black leading-tight">{profileName}</h2>
                 <p className="truncate text-xs text-[var(--muted)]">{email}</p>

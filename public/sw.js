@@ -1,7 +1,5 @@
-const CACHE_NAME = "hypertro-v2";
+const CACHE_NAME = "hypertro-v3";
 const CORE_ASSETS = [
-  "/",
-  "/login",
   "/manifest.webmanifest",
   "/icons/favicon-32.png",
   "/icons/apple-touch-icon.png",
@@ -27,20 +25,72 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function isSameOrigin(request) {
+  try {
+    return new URL(request.url).origin === self.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+function isDynamicRequest(request) {
+  const url = new URL(request.url);
+  return (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/auth/") ||
+    url.pathname.startsWith("/_next/data/") ||
+    url.searchParams.has("_rsc") ||
+    request.headers.get("accept")?.includes("text/x-component")
+  );
+}
+
+function isCacheableAsset(request) {
+  if (!isSameOrigin(request)) return false;
+  const url = new URL(request.url);
+  return (
+    CORE_ASSETS.includes(url.pathname) ||
+    url.pathname.startsWith("/_next/static/") ||
+    request.destination === "image" ||
+    request.destination === "font" ||
+    request.destination === "style" ||
+    request.destination === "script"
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
-  if (request.method !== "GET") {
+  if (request.method !== "GET" || !isSameOrigin(request) || isDynamicRequest(request)) {
+    return;
+  }
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(
+        () =>
+          new Response("<!doctype html><title>Hypertro</title><body style='background:#05090c;color:#f8fafc;font-family:system-ui;padding:24px'>Hypertro esta offline. Verifique sua conexao e tente novamente.</body>", {
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+          })
+      )
+    );
+    return;
+  }
+
+  if (!isCacheableAsset(request)) {
     return;
   }
 
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+
+      return fetch(request).then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
         return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/login")))
+      });
+    })
   );
 });

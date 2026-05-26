@@ -39,10 +39,36 @@ function formatTimer(seconds: number) {
   return `${minutes}:${sec}`;
 }
 
+function WorkoutTimer({ startedAt, progress }: { startedAt: Date; progress: number }) {
+  const [seconds, setSeconds] = useState(() => Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000)));
+
+  useEffect(() => {
+    const update = () => setSeconds(Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000)));
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, [startedAt]);
+
+  return (
+    <div
+      className="grid size-[5.55rem] place-items-center rounded-full p-1.5"
+      style={{
+        background: `conic-gradient(var(--primary) ${progress}%, rgba(255,255,255,0.12) 0)`
+      }}
+    >
+      <div className="grid size-full place-items-center rounded-full bg-[#080d12] text-center shadow-inner">
+        <div>
+          <strong className="block text-[1.35rem] font-black leading-none">{formatTimer(seconds)}</strong>
+          <span className="text-[12px] text-[var(--muted)]">tempo total</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SessionRunner({ workout }: { workout: Workout }) {
   const router = useRouter();
-  const [startedAt] = useState(() => new Date().toISOString());
-  const [seconds, setSeconds] = useState(0);
+  const [startedAt] = useState(() => new Date());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [activeVideoExerciseId, setActiveVideoExerciseId] = useState<string | null>(null);
@@ -64,11 +90,6 @@ export function SessionRunner({ workout }: { workout: Workout }) {
       }))
     )
   );
-
-  useEffect(() => {
-    const id = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (restLeft <= 0) return;
@@ -131,11 +152,12 @@ export function SessionRunner({ workout }: { workout: Workout }) {
     }
 
     startTransition(async () => {
+      const durationSeconds = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
       const result = await completeWorkoutSessionAction({
         workout_id: workout.id,
-        started_at: startedAt,
+        started_at: startedAt.toISOString(),
         ended_at: new Date().toISOString(),
-        duration_seconds: seconds,
+        duration_seconds: durationSeconds,
         sets: doneSets.map(({ done, ...set }) => set)
       });
       setMessage(result.message);
@@ -154,7 +176,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   const subtitle = workout.objective ? `Treino • ${workout.objective}` : "Treino • Hypertro";
 
   return (
-    <div className="-mx-3.5 min-h-dvh overscroll-y-contain bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[13.5rem] pt-[max(1rem,env(safe-area-inset-top))]">
+    <div className="-mx-3.5 min-h-dvh overscroll-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[13.5rem] pt-[max(1rem,env(safe-area-inset-top))]">
       <header className="grid gap-5">
         <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
           <button onClick={() => router.back()} className="grid size-11 place-items-center rounded-2xl text-white">
@@ -172,19 +194,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
         </div>
 
         <div className="grid grid-cols-[5.75rem_1fr] items-center gap-4">
-          <div
-            className="grid size-[5.55rem] place-items-center rounded-full p-1.5"
-            style={{
-              background: `conic-gradient(var(--primary) ${timerProgress}%, rgba(255,255,255,0.12) 0)`
-            }}
-          >
-            <div className="grid size-full place-items-center rounded-full bg-[#080d12] text-center shadow-inner">
-              <div>
-                <strong className="block text-[1.35rem] font-black leading-none">{formatTimer(seconds)}</strong>
-                <span className="text-[12px] text-[var(--muted)]">tempo total</span>
-              </div>
-            </div>
-          </div>
+          <WorkoutTimer startedAt={startedAt} progress={timerProgress} />
 
           <div className="min-w-0">
             <div className="mb-2.5 flex items-center justify-between gap-3 text-base text-white">
@@ -244,7 +254,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
       {message ? <p className="mt-4 rounded-xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
 
       <div className="fixed inset-x-0 bottom-[4.9rem] z-40 mx-auto w-full max-w-md px-4">
-        <div className="rounded-[18px] border border-white/12 bg-[#101820]/94 px-4 pb-2.5 pt-3.5 shadow-2xl backdrop-blur-2xl">
+        <div className="rounded-[18px] border border-white/12 bg-[#101820]/96 px-4 pb-2.5 pt-3.5 shadow-xl backdrop-blur-lg">
           <div className="grid grid-cols-[1fr_4.75rem_1fr] items-center gap-2">
             <button
               type="button"
@@ -323,7 +333,7 @@ function ExerciseMedia({
   if (media?.type === "youtube") {
     return (
       <button type="button" onClick={onPlay} className={`${frameClass} group block text-left`} aria-label={`Reproduzir vídeo de ${exerciseName}`}>
-        <img src={media.thumbnailUrl} alt="" className="h-full w-full object-cover object-center opacity-88 transition group-hover:scale-105" />
+        <img src={media.thumbnailUrl} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center opacity-88 transition group-hover:scale-105" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
         <span className="absolute left-1/2 top-1/2 grid size-[4.5rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--primary)] bg-[rgba(125,224,71,0.35)] text-white shadow-[0_0_34px_rgba(125,224,71,0.42)] backdrop-blur-sm">
           <Play size={36} fill="currentColor" />
@@ -343,7 +353,7 @@ function ExerciseMedia({
   if (media?.type === "image") {
     return (
       <div className={frameClass}>
-        <img src={media.url} alt="" className="h-full w-full object-cover object-center" />
+        <img src={media.url} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center" />
       </div>
     );
   }
@@ -351,7 +361,7 @@ function ExerciseMedia({
   if (media?.type === "external" && media.fallbackImageUrl) {
     return (
       <a href={media.url} target="_blank" rel="noreferrer" className={frameClass}>
-        <img src={media.fallbackImageUrl} alt="" className="h-full w-full object-cover object-center" />
+        <img src={media.fallbackImageUrl} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center" />
         <span className="absolute inset-x-4 bottom-4 rounded-xl bg-black/70 px-3 py-2 text-center text-xs font-black text-white">
           Abrir vídeo
         </span>
@@ -452,7 +462,7 @@ function TrainingBottomNav() {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#071016]/95 px-3 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-2xl">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#071016]/97 px-3 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-lg">
       <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
         {items.map((item) => (
           <Link
