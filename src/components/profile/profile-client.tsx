@@ -341,12 +341,12 @@ export function ProfileClient({
                     <Unlink size={16} /> Desconectar
                   </button>
                 ) : (
-                  <Link
+                  <a
                     href="/api/strava/connect"
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
                   >
                     <Link2 size={16} /> Conectar Strava
-                  </Link>
+                  </a>
                 )}
               </div>
             </div>

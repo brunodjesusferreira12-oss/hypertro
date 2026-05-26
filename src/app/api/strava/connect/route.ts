@@ -41,5 +41,5 @@ export async function GET(request: NextRequest) {
     secure: process.env.NODE_ENV === "production"
   });
 
-  return NextResponse.redirect(authorizeUrl);
+  return NextResponse.redirect(authorizeUrl, 302);
 }

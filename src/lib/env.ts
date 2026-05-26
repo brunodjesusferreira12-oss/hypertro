@@ -26,5 +26,5 @@ export function getStravaConfig() {
 
 export function isStravaConfigured() {
   const { clientId, clientSecret } = getStravaConfig();
-  return Boolean(clientId && clientSecret);
+  return Boolean(clientId && /^\d+$/.test(clientId) && clientSecret);
 }
