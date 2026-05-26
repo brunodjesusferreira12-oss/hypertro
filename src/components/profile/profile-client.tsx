@@ -87,6 +87,7 @@ export function ProfileClient({
   const stravaAccount = connectedAccounts.find((account) => account.provider === "strava");
   const stravaScopes = normalizeStravaScopes(stravaAccount?.scopes);
   const stravaNeedsWriteScope = Boolean(stravaAccount && !stravaScopes.includes(STRAVA_WRITE_SCOPE));
+  const stravaConnected = Boolean(stravaAccount && !stravaNeedsWriteScope);
   const stravaMessage = getStravaStatusMessage(searchParams.get("strava"));
 
   const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
@@ -308,7 +309,16 @@ export function ProfileClient({
         <InfoRow icon={<Moon />} label="Tema" value={formatTheme(settings.theme)} href="#configuracoes" />
       </Card>
 
-      <Card>
+      <StravaConnectionCard
+        account={stravaAccount}
+        connected={stravaConnected}
+        needsWriteScope={stravaNeedsWriteScope}
+        scopes={stravaScopes}
+        isPending={isPending}
+        onDisconnect={disconnectStrava}
+      />
+
+      <Card className="hidden">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-black">Conexões</h2>
@@ -484,6 +494,107 @@ export function ProfileClient({
           <Button disabled={isPending}>Salvar preferências</Button>
         </form>
       </Card>
+    </div>
+  );
+}
+
+function StravaConnectionCard({
+  account,
+  connected,
+  needsWriteScope,
+  scopes,
+  isPending,
+  onDisconnect
+}: {
+  account?: ConnectedAccount;
+  connected: boolean;
+  needsWriteScope: boolean;
+  scopes: string[];
+  isPending: boolean;
+  onDisconnect: () => void;
+}) {
+  const connectHref = needsWriteScope ? "/api/strava/connect?force=true" : "/api/strava/connect";
+  const description = connected
+    ? `Conta conectada${account?.display_name ? `: ${account.display_name}` : ""}. Seus treinos finalizados podem ser enviados automaticamente.`
+    : needsWriteScope
+      ? "Atualize a permissao para sincronizar automaticamente seus treinos finalizados com o Strava."
+      : "Conecte sua conta e sincronize automaticamente suas atividades e treinos com o Strava.";
+
+  return (
+    <section className="glass-card premium-border rounded-[28px] p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[rgba(125,224,71,0.14)] text-[var(--primary)] shadow-[0_0_24px_rgba(125,224,71,0.14)]">
+            <Activity size={25} strokeWidth={2.8} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[1.35rem] font-black leading-tight tracking-tight">Conexoes</h2>
+            <p className="mt-0.5 text-sm text-[var(--muted)]">Sincronize suas atividades</p>
+          </div>
+        </div>
+        <span className="shrink-0 rounded-full border border-[rgba(125,224,71,0.32)] bg-[rgba(125,224,71,0.13)] px-3 py-1 text-[11px] font-black text-[var(--primary)]">
+          Beta
+        </span>
+      </div>
+
+      <div className="mt-5 overflow-hidden rounded-[24px] bg-[radial-gradient(circle_at_50%_0%,rgba(252,76,2,0.12),transparent_18rem),linear-gradient(145deg,rgba(20,31,41,0.84),rgba(6,12,16,0.92))] px-4 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:px-8">
+        <div className="mx-auto grid max-w-[36rem] justify-items-center">
+          <StravaLogo />
+          <h3 className="mt-5 text-[2rem] font-black leading-none tracking-tight text-white sm:text-[2.4rem]">STRAVA</h3>
+          <p className="mt-4 max-w-[28rem] text-sm leading-6 text-[var(--muted)] sm:text-base">{description}</p>
+
+          {connected ? (
+            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-[rgba(125,224,71,0.32)] bg-[rgba(125,224,71,0.12)] px-4 py-2 text-sm font-black text-[var(--primary)]">
+              <ShieldCheck size={18} /> Strava conectado
+            </div>
+          ) : (
+            <a
+              href={connectHref}
+              className="mt-7 inline-flex min-h-[3.55rem] w-full max-w-[34rem] items-center justify-center gap-3 rounded-[18px] border border-[#ff8a1f] bg-[#fc4c02] px-5 text-base font-black text-white shadow-[0_0_38px_rgba(252,76,2,0.42)] transition hover:bg-[#ff5a14] active:scale-[0.99] sm:text-lg"
+            >
+              <Link2 size={24} strokeWidth={3} />
+              {needsWriteScope ? "Atualizar permissao" : "Conectar com Strava"}
+            </a>
+          )}
+
+          {account ? (
+            <p className="mt-4 text-[11px] leading-5 text-[var(--muted-strong)]">
+              Permissoes: {scopes.length > 0 ? scopes.join(", ") : "nao informadas"}
+            </p>
+          ) : null}
+
+          {needsWriteScope ? (
+            <p className="mt-3 rounded-2xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
+              Permissao activity:write pendente para envio automatico de treinos.
+            </p>
+          ) : null}
+
+          <p className="mt-5 flex items-center justify-center gap-2 text-xs leading-5 text-[var(--muted)]">
+            <ShieldCheck size={15} className="text-[var(--primary)]" />
+            Seus dados estao seguros. Nunca publicamos treinos sem sua permissao.
+          </p>
+
+          {account ? (
+            <button
+              type="button"
+              onClick={onDisconnect}
+              disabled={isPending}
+              className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-xs font-black text-white transition hover:bg-white/10 disabled:opacity-60"
+            >
+              <Unlink size={16} /> Desconectar
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StravaLogo() {
+  return (
+    <div className="relative grid size-20 place-items-center rounded-[24px] bg-[#fc4c02] shadow-[0_18px_42px_rgba(252,76,2,0.34)]">
+      <span className="absolute left-[1.35rem] top-[1.55rem] h-0 w-0 border-b-[2.35rem] border-l-[1.18rem] border-r-[1.18rem] border-l-transparent border-r-transparent border-b-white" />
+      <span className="absolute bottom-[1.35rem] right-[1.25rem] h-0 w-0 border-l-[1.1rem] border-r-[1.1rem] border-t-[2.05rem] border-l-transparent border-r-transparent border-t-white/70" />
     </div>
   );
 }
