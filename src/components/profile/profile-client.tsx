@@ -33,6 +33,7 @@ import {
   updateProfileAction,
   updateSettingsAction
 } from "@/app/actions";
+import { NotificationButton } from "@/components/layout/notification-button";
 import { applyUserTheme } from "@/components/layout/theme-controller";
 import { Button, Card, Field, Input, Select } from "@/components/ui";
 import {
@@ -236,10 +237,7 @@ export function ProfileClient({
           <h1 className="text-3xl font-black tracking-tight">Perfil</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">Gerencie suas informações e preferências</p>
         </div>
-        <div className="relative grid size-10 place-items-center rounded-xl bg-white/5">
-          <Bell size={20} />
-          <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-[var(--primary)]" />
-        </div>
+        <NotificationButton />
       </header>
 
       <Card className="flex items-center gap-3">

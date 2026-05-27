@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Play, Target, TrendingUp } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Play, Target, TrendingUp } from "lucide-react";
+import { NotificationButton } from "@/components/layout/notification-button";
 import { SideMenu } from "@/components/layout/side-menu";
 import { Card, Metric, SectionTitle } from "@/components/ui";
 import { demoImages, getAuthenticatedUser, getHomeData } from "@/lib/data";
@@ -73,10 +74,7 @@ export default async function HomePage() {
           <h1 className="truncate text-[1.35rem] font-black leading-tight tracking-tight">Bom dia, {firstName}!</h1>
           <p className="text-sm text-[var(--muted)]">Foque hoje, colha amanha.</p>
         </div>
-        <div className="relative grid size-10 place-items-center rounded-xl bg-white/5">
-          <Bell size={20} />
-          <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-[var(--primary)]" />
-        </div>
+        <NotificationButton />
         <img
           src={data.profile.avatar_url || demoImages.avatar}
           alt={data.profile.full_name || "Perfil"}
