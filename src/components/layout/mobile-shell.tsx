@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/home", label: "Inicio", icon: Home },
   { href: "/workouts", label: "Treinos", icon: Dumbbell },
-  { href: "/statistics", label: "Estatisticas", icon: BarChart3 },
+  { href: "/statistics", label: "Estatísticas", icon: BarChart3 },
   { href: "/profile", label: "Perfil", icon: UserRound }
 ];
 
 const quickActions = [
   { href: "/workouts/new", label: "Novo treino", icon: Dumbbell },
-  { href: "/exercises/new", label: "Novo exercicio", icon: Goal },
+  { href: "/exercises/new", label: "Novo exercício", icon: Goal },
   { href: "/goals/new", label: "Nova meta", icon: LineChart },
   { href: "/profile#medidas", label: "Registro corporal", icon: Ruler }
 ];
@@ -33,9 +33,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-full max-w-md px-4">
           <div className="glass-card rounded-[22px] p-3 shadow-xl">
             <div className="mb-2 flex items-center justify-between px-1">
-              <strong className="text-sm">Acoes rapidas</strong>
+              <strong className="text-sm">Ações rápidas</strong>
               <button
-                aria-label="Fechar acoes rapidas"
+                aria-label="Fechar ações rápidas"
                 className="grid size-8 place-items-center rounded-full bg-white/5 text-[var(--muted)]"
                 onClick={() => setOpen(false)}
               >
@@ -68,7 +68,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               <NavLink key={item.href} item={item} pathname={pathname} />
             ))}
             <button
-              aria-label="Abrir acoes rapidas"
+              aria-label="Abrir ações rápidas"
               onClick={() => setOpen((value) => !value)}
               className="mx-auto grid size-14 place-items-center rounded-full border border-[rgba(125,224,71,0.35)] bg-[rgba(125,224,71,0.16)] text-black shadow-[0_0_28px_rgba(125,224,71,0.22)]"
             >

@@ -96,11 +96,16 @@ export function ProfileClient({
     defaultValues: {
       full_name: profile.full_name || "",
       avatar_url: profile.avatar_url || "",
+      birth_date: profile.birth_date || "",
+      sex: profile.sex || "male",
+      activity_level: profile.activity_level || "moderate",
       height_cm: profile.height_cm || 178,
       current_weight_kg: profile.current_weight_kg || 78,
       initial_weight_kg: profile.initial_weight_kg || 82,
       desired_weight_kg: profile.desired_weight_kg || 75,
-      main_goal: profile.main_goal || "Ganhar massa muscular"
+      main_goal: profile.main_goal || "Ganhar massa muscular",
+      primary_goal: profile.primary_goal || "muscle_gain",
+      goal_deadline_months: profile.goal_deadline_months || 6
     }
   });
   const settingsForm = useForm<SettingsFormValues, unknown, SettingsInput>({
@@ -115,11 +120,13 @@ export function ProfileClient({
       weight_kg: profile.current_weight_kg || 78,
       body_fat_percent: measurements[0]?.body_fat_percent || 0,
       muscle_mass_kg: measurements[0]?.muscle_mass_kg || 0,
+      neck_cm: measurements[0]?.neck_cm || 0,
       chest_cm: measurements[0]?.chest_cm || 0,
       waist_cm: measurements[0]?.waist_cm || 0,
       hips_cm: measurements[0]?.hips_cm || 0,
       arm_cm: measurements[0]?.arm_cm || 0,
       thigh_cm: measurements[0]?.thigh_cm || 0,
+      calf_cm: measurements[0]?.calf_cm || 0,
       notes: ""
     }
   });
@@ -139,12 +146,12 @@ export function ProfileClient({
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setMessage("Escolha um arquivo de imagem valido.");
+      setMessage("Escolha um arquivo de imagem válido.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setMessage("A imagem precisa ter no maximo 5MB.");
+      setMessage("A imagem precisa ter no máximo 5MB.");
       return;
     }
 
@@ -158,7 +165,7 @@ export function ProfileClient({
       } = await supabase.auth.getUser();
 
       if (!user) {
-        setMessage("Sessao expirada. Entre novamente.");
+        setMessage("Sessão expirada. Entre novamente.");
         return;
       }
 
@@ -170,7 +177,7 @@ export function ProfileClient({
       });
 
       if (uploadError) {
-        setMessage("Nao consegui enviar a foto. Verifique se o bucket avatars foi criado no Supabase.");
+        setMessage("Não consegui enviar a foto. Verifique se o bucket avatars foi criado no Supabase.");
         return;
       }
 
@@ -291,6 +298,9 @@ export function ProfileClient({
             Ver todas
           </Link>
         </div>
+        <InfoRow icon={<CalendarDays />} label="Nascimento" value={profile.birth_date ? formatDate(profile.birth_date) : "Não informado"} />
+        <InfoRow icon={<UserRound />} label="Sexo" value={formatSex(profile.sex)} />
+        <InfoRow icon={<Activity />} label="Nível de atividade" value={formatActivityLevel(profile.activity_level)} />
         <InfoRow icon={<Weight />} label="Peso atual" value={`${profile.current_weight_kg || 78.3} kg`} />
         <InfoRow icon={<Ruler />} label="Altura" value={`${((profile.height_cm || 178) / 100).toFixed(2).replace(".", ",")} m`} />
         <InfoRow icon={<Weight />} label="Índice de massa corporal (IMC)" value={`${bmi} (Normal)`} highlight />
@@ -335,7 +345,7 @@ export function ProfileClient({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-black">Strava</h3>
                 <span className={stravaAccount ? "text-xs font-black text-[var(--primary)]" : "text-xs font-bold text-[var(--muted)]"}>
-                  {stravaNeedsWriteScope ? "Atualizar permissao" : stravaAccount ? "Conectado" : "Desconectado"}
+                  {stravaNeedsWriteScope ? "Atualizar permissão" : stravaAccount ? "Conectado" : "Desconectado"}
                 </span>
               </div>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
@@ -345,12 +355,12 @@ export function ProfileClient({
               </p>
               {stravaAccount ? (
                 <p className="mt-1 text-[11px] leading-5 text-[var(--muted-strong)]">
-                  Permissoes: {stravaScopes.length > 0 ? stravaScopes.join(", ") : "nao informadas"}
+                  Permissões: {stravaScopes.length > 0 ? stravaScopes.join(", ") : "não informadas"}
                 </p>
               ) : null}
               {stravaNeedsWriteScope ? (
                 <p className="mt-2 rounded-xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
-                  Permissao activity:write pendente. Atualize para enviar treinos automaticamente.
+                  Permissão activity:write pendente. Atualize para enviar treinos automaticamente.
                 </p>
               ) : null}
               <div className="mt-3 flex gap-2">
@@ -361,7 +371,7 @@ export function ProfileClient({
                         href="/api/strava/connect?force=true"
                         className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
                       >
-                        <Link2 size={16} /> Atualizar permissao
+                        <Link2 size={16} /> Atualizar permissão
                       </a>
                     ) : null}
                     <button
@@ -410,6 +420,25 @@ export function ProfileClient({
             <Input {...profileForm.register("full_name")} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
+            <Field label="Nascimento">
+              <Input type="date" {...profileForm.register("birth_date")} />
+            </Field>
+            <Field label="Sexo">
+              <Select {...profileForm.register("sex")}>
+                <option value="male">Masculino</option>
+                <option value="female">Feminino</option>
+                <option value="other">Outro</option>
+              </Select>
+            </Field>
+            <Field label="Atividade">
+              <Select {...profileForm.register("activity_level")}>
+                <option value="sedentary">Sedentário</option>
+                <option value="light">Levemente ativo</option>
+                <option value="moderate">Moderadamente ativo</option>
+                <option value="active">Muito ativo</option>
+                <option value="athlete">Atleta</option>
+              </Select>
+            </Field>
             <Field label="Altura (cm)">
               <Input type="number" {...profileForm.register("height_cm")} />
             </Field>
@@ -426,6 +455,20 @@ export function ProfileClient({
           <Field label="Meta principal">
             <Input {...profileForm.register("main_goal")} />
           </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Tipo de objetivo">
+              <Select {...profileForm.register("primary_goal")}>
+                <option value="muscle_gain">Ganho de massa</option>
+                <option value="fat_loss">Perda de gordura</option>
+                <option value="performance">Performance</option>
+                <option value="wellness">Saúde e bem-estar</option>
+                <option value="other">Outro</option>
+              </Select>
+            </Field>
+            <Field label="Prazo (meses)">
+              <Input type="number" {...profileForm.register("goal_deadline_months")} />
+            </Field>
+          </div>
           <Button disabled={isPending}>Salvar perfil</Button>
         </form>
       </Card>
@@ -445,6 +488,27 @@ export function ProfileClient({
             </Field>
             <Field label="Massa magra (kg)">
               <Input type="number" step="0.1" {...measurementForm.register("muscle_mass_kg")} />
+            </Field>
+            <Field label="Pescoço (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("neck_cm")} />
+            </Field>
+            <Field label="Peito (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("chest_cm")} />
+            </Field>
+            <Field label="Cintura (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("waist_cm")} />
+            </Field>
+            <Field label="Quadril (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("hips_cm")} />
+            </Field>
+            <Field label="Braço (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("arm_cm")} />
+            </Field>
+            <Field label="Coxa (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("thigh_cm")} />
+            </Field>
+            <Field label="Panturrilha (cm)">
+              <Input type="number" step="0.1" {...measurementForm.register("calf_cm")} />
             </Field>
           </div>
           <Button disabled={isPending}>Salvar medida</Button>
@@ -515,7 +579,7 @@ function StravaConnectionCard({
   const description = connected
     ? `Conta conectada${account?.display_name ? `: ${account.display_name}` : ""}. Seus treinos finalizados podem ser enviados automaticamente.`
     : needsWriteScope
-      ? "Atualize a permissao para sincronizar automaticamente seus treinos finalizados com o Strava."
+      ? "Atualize a permissão para sincronizar automaticamente seus treinos finalizados com o Strava."
       : "Conecte sua conta e sincronize automaticamente suas atividades e treinos com o Strava.";
 
   return (
@@ -526,7 +590,7 @@ function StravaConnectionCard({
             <Activity size={25} strokeWidth={2.8} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[1.35rem] font-black leading-tight tracking-tight">Conexoes</h2>
+            <h2 className="text-[1.35rem] font-black leading-tight tracking-tight">Conexões</h2>
             <p className="mt-0.5 text-sm text-[var(--muted)]">Sincronize suas atividades</p>
           </div>
         </div>
@@ -551,25 +615,25 @@ function StravaConnectionCard({
               className="mt-7 inline-flex min-h-[3.55rem] w-full max-w-[34rem] items-center justify-center gap-3 rounded-[18px] border border-[#ff8a1f] bg-[#fc4c02] px-5 text-base font-black text-white shadow-[0_0_38px_rgba(252,76,2,0.42)] transition hover:bg-[#ff5a14] active:scale-[0.99] sm:text-lg"
             >
               <Link2 size={24} strokeWidth={3} />
-              {needsWriteScope ? "Atualizar permissao" : "Conectar com Strava"}
+              {needsWriteScope ? "Atualizar permissão" : "Conectar com Strava"}
             </a>
           )}
 
           {account ? (
             <p className="mt-4 text-[11px] leading-5 text-[var(--muted-strong)]">
-              Permissoes: {scopes.length > 0 ? scopes.join(", ") : "nao informadas"}
+              Permissões: {scopes.length > 0 ? scopes.join(", ") : "não informadas"}
             </p>
           ) : null}
 
           {needsWriteScope ? (
             <p className="mt-3 rounded-2xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
-              Permissao activity:write pendente para envio automatico de treinos.
+              Permissão activity:write pendente para envio automático de treinos.
             </p>
           ) : null}
 
           <p className="mt-5 flex items-center justify-center gap-2 text-xs leading-5 text-[var(--muted)]">
             <ShieldCheck size={15} className="text-[var(--primary)]" />
-            Seus dados estao seguros. Nunca publicamos treinos sem sua permissao.
+            Seus dados estão seguros. Nunca publicamos treinos sem sua permissão.
           </p>
 
           {account ? (
@@ -633,10 +697,10 @@ function ProfileMetric({ icon, value, label }: { icon: React.ReactNode; value: s
 function getStravaStatusMessage(status: string | null) {
   const messages: Record<string, string> = {
     connected: "Strava conectado com sucesso.",
-    invalid_state: "Nao foi possivel validar a conexao com o Strava. Tente novamente.",
+    invalid_state: "Não foi possível validar a conexão com o Strava. Tente novamente.",
     missing_config: "Configure STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET para conectar o Strava.",
-    token_error: "O Strava nao retornou uma autorizacao valida. Tente novamente.",
-    save_error: "Conexao autorizada, mas nao consegui salvar no banco. Execute o SQL de connected_accounts."
+    token_error: "O Strava não retornou uma autorização válida. Tente novamente.",
+    save_error: "Conexão autorizada, mas não consegui salvar no banco. Execute o SQL de connected_accounts."
   };
 
   return status ? messages[status] || null : null;
@@ -650,6 +714,25 @@ function formatTheme(theme: UserSettings["theme"]) {
   };
 
   return labels[theme];
+}
+
+function formatSex(sex?: Profile["sex"]) {
+  if (sex === "female") return "Feminino";
+  if (sex === "other") return "Outro";
+  if (sex === "male") return "Masculino";
+  return "Não informado";
+}
+
+function formatActivityLevel(activity?: Profile["activity_level"]) {
+  const labels = {
+    sedentary: "Sedentário",
+    light: "Levemente ativo",
+    moderate: "Moderadamente ativo",
+    active: "Muito ativo",
+    athlete: "Atleta"
+  };
+
+  return activity ? labels[activity] : "Não informado";
 }
 
 function InfoRow({

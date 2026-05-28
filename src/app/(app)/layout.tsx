@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { MobileShell } from "@/components/layout/mobile-shell";
 import { ThemeController } from "@/components/layout/theme-controller";
-import { getAuthenticatedUser, getUserSettings } from "@/lib/data";
+import { ensureProfile, getAuthenticatedUser, getUserSettings, needsOnboarding } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,11 @@ export default async function ProtectedLayout({
     redirect("/login");
   }
 
-  const settings = await getUserSettings(user.id);
+  const [settings, profile] = await Promise.all([getUserSettings(user.id), ensureProfile(user)]);
+
+  if (needsOnboarding(profile)) {
+    redirect("/onboarding");
+  }
 
   return (
     <MobileShell>

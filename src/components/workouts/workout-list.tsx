@@ -74,7 +74,7 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
           <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
             <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
               <Clock3 size={17} />
-              Descanso padrao: {workout.workout_exercises?.[0]?.rest_seconds || 90}s
+              Descanso padrão: {workout.workout_exercises?.[0]?.rest_seconds || 90}s
             </div>
             <div className="flex gap-2">
               <Link

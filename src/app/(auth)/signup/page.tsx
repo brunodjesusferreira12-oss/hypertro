@@ -9,7 +9,7 @@ export default function SignupPage() {
         <Logo />
         <div>
           <h1 className="text-3xl font-black tracking-tight">Criar conta</h1>
-          <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]">Comece sua evolucao com treinos e metricas reais.</p>
+          <p className="mt-1.5 text-sm leading-6 text-[var(--muted)]">Comece sua evolução com treinos e métricas reais.</p>
         </div>
       </div>
       <Card className="mt-6">

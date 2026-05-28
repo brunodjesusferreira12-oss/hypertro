@@ -35,12 +35,33 @@ export type StatCard = {
 export type StatsData = {
   cards: StatCard[];
   weeklyVolume: { day: string; volume: number }[];
+  weeklyTraining: { day: string; workouts: number; minutes: number; volume: number }[];
   muscleVolume: { name: string; value: number; percent: number; color: string }[];
   frequency: { label: string; days: number[] }[];
   loadEvolution: { date: string; weight: number }[];
   totalVolume: number;
   averageVolume: number;
   selectedExercise: string;
+  body: {
+    currentWeightKg: number | null;
+    initialWeightKg: number | null;
+    desiredWeightKg: number | null;
+    heightCm: number | null;
+    bmi: number | null;
+    weightEvolutionKg: number | null;
+    bodyFatPercent: number | null;
+    muscleMassKg: number | null;
+    neckCm: number | null;
+    chestCm: number | null;
+    waistCm: number | null;
+    hipsCm: number | null;
+    armCm: number | null;
+    thighCm: number | null;
+    calfCm: number | null;
+    goalTitle: string | null;
+    latestMeasurementDate: string | null;
+    measurements: { date: string; weight: number | null; bodyFat: number | null; muscleMass: number | null }[];
+  };
 };
 
 export async function getAuthenticatedUser() {
@@ -86,6 +107,12 @@ export async function ensureProfile(user: User): Promise<Profile> {
     .single();
 
   return (created as Profile | null) || fallback;
+}
+
+export function needsOnboarding(profile: Profile | null) {
+  if (!profile) return false;
+  if (!Object.prototype.hasOwnProperty.call(profile, "onboarding_completed_at")) return false;
+  return !profile.onboarding_completed_at;
 }
 
 export async function getExercises(userId: string): Promise<Exercise[]> {
@@ -275,7 +302,7 @@ export async function getHomeData(user: User): Promise<HomeData> {
 
 export async function getStatsData(userId: string): Promise<StatsData> {
   const supabase = await createClient();
-  const [{ data: sessionsData }, { data: setsData }] = await Promise.all([
+  const [{ data: sessionsData }, { data: setsData }, { data: profileData }, { data: measurementsData }, { data: goalsData }] = await Promise.all([
     supabase
       .from("workout_sessions")
       .select("*")
@@ -286,7 +313,23 @@ export async function getStatsData(userId: string): Promise<StatsData> {
       .from("workout_session_sets")
       .select("*, exercises(name, primary_muscle)")
       .eq("user_id", userId)
-      .order("completed_at", { ascending: false })
+      .order("completed_at", { ascending: false }),
+    supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabase
+      .from("body_measurements")
+      .select("*")
+      .eq("user_id", userId)
+      .order("measured_at", { ascending: true }),
+    supabase
+      .from("goals")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
   ]);
 
   const sessions = (sessionsData as WorkoutSession[] | null) || [];
@@ -294,23 +337,40 @@ export async function getStatsData(userId: string): Promise<StatsData> {
     (setsData as
       | Array<WorkoutSessionSet & { exercises?: Pick<Exercise, "name" | "primary_muscle"> | null }>
       | null) || [];
+  const profile = (profileData as Profile | null) || null;
+  const measurements = (measurementsData as BodyMeasurement[] | null) || [];
+  const latestMeasurement = measurements.at(-1) || null;
+  const mainGoal = ((goalsData as Goal[] | null) || [])[0] || null;
 
-  if (sessions.length === 0 && sets.length === 0) {
-    return demoStatsData();
-  }
+  const periodStart = startOfDay(addDays(new Date(), -6));
+  const previousStart = startOfDay(addDays(new Date(), -13));
+  const periodSessions = sessions.filter((session) => new Date(session.started_at) >= periodStart);
+  const previousSessions = sessions.filter((session) => {
+    const started = new Date(session.started_at);
+    return started >= previousStart && started < periodStart;
+  });
+  const periodSets = sets.filter((set) => set.completed_at && new Date(set.completed_at) >= periodStart);
+  const previousSets = sets.filter((set) => {
+    if (!set.completed_at) return false;
+    const completed = new Date(set.completed_at);
+    return completed >= previousStart && completed < periodStart;
+  });
 
-  const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
-  const totalVolume = sets.reduce((sum, set) => sum + (set.weight_kg || 0) * (set.reps || 0), 0);
-  const uniqueExercises = new Set(sets.map((set) => set.exercise_id)).size;
+  const totalSeconds = periodSessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
+  const previousSeconds = previousSessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
+  const totalVolume = periodSets.reduce((sum, set) => sum + (set.weight_kg || 0) * (set.reps || 0), 0);
+  const previousVolume = previousSets.reduce((sum, set) => sum + (set.weight_kg || 0) * (set.reps || 0), 0);
+  const uniqueExercises = new Set(periodSets.map((set) => set.exercise_id)).size;
+  const previousUniqueExercises = new Set(previousSets.map((set) => set.exercise_id)).size;
 
   const last7 = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - index));
-    return date;
+    return startOfDay(date);
   });
 
   const weeklyVolume = last7.map((date) => {
-    const dayVolume = sets
+    const dayVolume = periodSets
       .filter((set) => {
         if (!set.completed_at) return false;
         const completed = new Date(set.completed_at);
@@ -324,8 +384,20 @@ export async function getStatsData(userId: string): Promise<StatsData> {
     };
   });
 
+  const weeklyTraining = last7.map((date) => {
+    const daySessions = periodSessions.filter((session) => new Date(session.started_at).toDateString() === date.toDateString());
+    const daySets = periodSets.filter((set) => set.completed_at && new Date(set.completed_at).toDateString() === date.toDateString());
+
+    return {
+      day: weekDays[date.getDay()],
+      workouts: daySessions.length,
+      minutes: Math.round(daySessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0) / 60),
+      volume: daySets.reduce((sum, set) => sum + (set.weight_kg || 0) * (set.reps || 0), 0)
+    };
+  });
+
   const muscleMap = new Map<string, number>();
-  sets.forEach((set) => {
+  periodSets.forEach((set) => {
     const muscle = set.exercises?.primary_muscle || "Outros";
     muscleMap.set(muscle, (muscleMap.get(muscle) || 0) + (set.weight_kg || 0) * (set.reps || 0));
   });
@@ -339,7 +411,7 @@ export async function getStatsData(userId: string): Promise<StatsData> {
   }));
 
   const frequency = Array.from({ length: 4 }, (_, weekIndex) => {
-    const label = weekIndex === 0 ? "Semana atual" : weekIndex === 1 ? "Semana anterior" : `${weekIndex + 1} semanas atras`;
+    const label = weekIndex === 0 ? "Semana atual" : weekIndex === 1 ? "Semana anterior" : `${weekIndex + 1} semanas atrás`;
     return {
       label,
       days: Array.from({ length: 7 }, (_, dayIndex) => {
@@ -351,7 +423,7 @@ export async function getStatsData(userId: string): Promise<StatsData> {
     };
   });
 
-  const selectedExercise = sets[0]?.exercises?.name || "Exercicio";
+  const selectedExercise = sets[0]?.exercises?.name || "Exercício";
   const loadEvolution = sets
     .filter((set) => set.exercises?.name === selectedExercise && set.completed_at)
     .slice(0, 8)
@@ -360,68 +432,76 @@ export async function getStatsData(userId: string): Promise<StatsData> {
       date: new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(set.completed_at || Date.now())),
       weight: set.weight_kg || 0
     }));
+  const currentWeightKg = latestMeasurement?.weight_kg ?? profile?.current_weight_kg ?? null;
+  const initialWeightKg = profile?.initial_weight_kg ?? measurements[0]?.weight_kg ?? null;
+  const heightCm = profile?.height_cm ?? null;
+  const bmi = currentWeightKg && heightCm ? Number((currentWeightKg / Math.pow(heightCm / 100, 2)).toFixed(1)) : null;
+  const weightEvolutionKg =
+    currentWeightKg !== null && initialWeightKg !== null ? Number((currentWeightKg - initialWeightKg).toFixed(1)) : null;
+  const currentKcal = estimateKcal(totalSeconds, currentWeightKg || profile?.current_weight_kg || 75);
+  const previousKcal = estimateKcal(previousSeconds, currentWeightKg || profile?.current_weight_kg || 75);
 
   return {
     cards: [
-      { label: "kcal", value: estimateKcal(totalSeconds).toLocaleString("pt-BR"), delta: "+12% vs semana anterior", color: "green" },
-      { label: "Tempo de treino", value: formatMinutes(totalSeconds), delta: "+8% vs semana anterior", color: "blue" },
-      { label: "Treinos", value: String(sessions.length), delta: "+20% vs semana anterior", color: "purple" },
-      { label: "Exercicios", value: String(uniqueExercises), delta: "+5% vs semana anterior", color: "orange" }
+      { label: "kcal", value: currentKcal.toLocaleString("pt-BR"), delta: formatDelta(currentKcal, previousKcal), color: "green" },
+      { label: "Tempo de treino", value: formatMinutes(totalSeconds), delta: formatDelta(totalSeconds, previousSeconds), color: "blue" },
+      { label: "Treinos", value: String(periodSessions.length), delta: formatDelta(periodSessions.length, previousSessions.length), color: "purple" },
+      { label: "Exercícios", value: String(uniqueExercises), delta: formatDelta(uniqueExercises, previousUniqueExercises), color: "orange" }
     ],
     weeklyVolume,
+    weeklyTraining,
     muscleVolume,
     frequency,
     loadEvolution,
     totalVolume,
     averageVolume: Math.round(totalVolume / Math.max(weeklyVolume.filter((day) => day.volume > 0).length, 1)),
-    selectedExercise
+    selectedExercise,
+    body: {
+      currentWeightKg,
+      initialWeightKg,
+      desiredWeightKg: profile?.desired_weight_kg ?? null,
+      heightCm,
+      bmi,
+      weightEvolutionKg,
+      bodyFatPercent: latestMeasurement?.body_fat_percent ?? null,
+      muscleMassKg: latestMeasurement?.muscle_mass_kg ?? null,
+      neckCm: latestMeasurement?.neck_cm ?? null,
+      chestCm: latestMeasurement?.chest_cm ?? null,
+      waistCm: latestMeasurement?.waist_cm ?? null,
+      hipsCm: latestMeasurement?.hips_cm ?? null,
+      armCm: latestMeasurement?.arm_cm ?? null,
+      thighCm: latestMeasurement?.thigh_cm ?? null,
+      calfCm: latestMeasurement?.calf_cm ?? null,
+      goalTitle: mainGoal?.title || profile?.main_goal || null,
+      latestMeasurementDate: latestMeasurement?.measured_at ?? null,
+      measurements: measurements.slice(-8).map((measurement) => ({
+        date: new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" }).format(new Date(measurement.measured_at)),
+        weight: measurement.weight_kg,
+        bodyFat: measurement.body_fat_percent,
+        muscleMass: measurement.muscle_mass_kg
+      }))
+    }
   };
 }
 
-function demoStatsData(): StatsData {
-  const totalVolume = 27800;
+function addDays(date: Date, days: number) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+}
 
-  return {
-    cards: [
-      { label: "kcal", value: "2.870", delta: "+12% vs semana anterior", color: "green" },
-      { label: "Tempo de treino", value: "5h 48m", delta: "+8% vs semana anterior", color: "blue" },
-      { label: "Treinos", value: "6", delta: "+20% vs semana anterior", color: "purple" },
-      { label: "Exercicios", value: "18", delta: "+5% vs semana anterior", color: "orange" }
-    ],
-    weeklyVolume: [
-      { day: "Seg", volume: 3200 },
-      { day: "Ter", volume: 4100 },
-      { day: "Qua", volume: 3800 },
-      { day: "Qui", volume: 4500 },
-      { day: "Sex", volume: 3000 },
-      { day: "Sab", volume: 5000 },
-      { day: "Dom", volume: 4200 }
-    ],
-    muscleVolume: [
-      { name: "Peito", value: 6672, percent: 24, color: "#69d84f" },
-      { name: "Costas", value: 6116, percent: 22, color: "#3aa7ff" },
-      { name: "Pernas", value: 5560, percent: 20, color: "#9b5cff" },
-      { name: "Ombros", value: 3892, percent: 14, color: "#ff902e" },
-      { name: "Biceps", value: 2780, percent: 10, color: "#38c6c6" },
-      { name: "Triceps", value: 2780, percent: 10, color: "#ff5ea8" }
-    ],
-    frequency: [
-      { label: "Semana atual", days: [0, 0, 1, 0, 1, 1, 1] },
-      { label: "Semana anterior", days: [0, 1, 1, 0, 0, 0, 0] },
-      { label: "2 semanas atras", days: [1, 0, 0, 1, 1, 1, 0] },
-      { label: "3 semanas atras", days: [0, 0, 0, 0, 0, 0, 1] }
-    ],
-    loadEvolution: [
-      { date: "22 abr", weight: 70 },
-      { date: "29 abr", weight: 75 },
-      { date: "6 mai", weight: 80 },
-      { date: "13 mai", weight: 85 },
-      { date: "20 mai", weight: 90 }
-    ],
-    totalVolume,
-    averageVolume: 3971,
-    selectedExercise: "Supino reto com barra"
-  };
+function startOfDay(date: Date) {
+  const next = new Date(date);
+  next.setHours(0, 0, 0, 0);
+  return next;
+}
+
+function formatDelta(current: number, previous: number) {
+  if (current === 0 && previous === 0) return "0% vs período anterior";
+  if (previous === 0) return "+100% vs período anterior";
+
+  const percent = Math.round(((current - previous) / previous) * 100);
+  return `${percent >= 0 ? "+" : ""}${percent}% vs período anterior`;
 }
 
 export { demoImages };

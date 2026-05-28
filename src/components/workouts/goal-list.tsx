@@ -40,7 +40,7 @@ export function GoalList({ goals }: { goals: Goal[] }) {
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-black">{goal.title}</h2>
                 <p className="text-sm text-[var(--muted)]">
-                  {goal.status} {goal.due_date ? `• ate ${formatDate(goal.due_date)}` : ""}
+                  {goal.status} {goal.due_date ? `• até ${formatDate(goal.due_date)}` : ""}
                 </p>
               </div>
               <div className="text-right font-black">

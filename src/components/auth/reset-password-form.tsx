@@ -20,7 +20,7 @@ export function ResetPasswordForm() {
       redirectTo: `${origin}/auth/callback?next=/profile`
     });
     setLoading(false);
-    setMessage(error ? error.message : "Enviamos as instrucoes para o seu e-mail.");
+    setMessage(error ? error.message : "Enviamos as instruções para o seu e-mail.");
   }
 
   return (

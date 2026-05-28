@@ -11,7 +11,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           <div className="text-2xl font-black tracking-tight">
             Hyper<span className="text-[var(--primary)]">tro</span>
           </div>
-          <p className="text-xs font-medium text-[var(--muted)]">Seu treino, sua evolucao.</p>
+          <p className="text-xs font-medium text-[var(--muted)]">Seu treino, sua evolução.</p>
         </div>
       ) : null}
     </div>

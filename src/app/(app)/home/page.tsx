@@ -57,9 +57,9 @@ export default async function HomePage() {
 
   const nextWorkouts = data.workouts.slice(1, 4);
   const fallbackNext = [
-    { name: "Costas e Biceps", day: "Amanha", minutes: 60, image: demoImages.back },
+    { name: "Costas e Bíceps", day: "Amanhã", minutes: 60, image: demoImages.back },
     { name: "Pernas", day: "Sexta-feira", minutes: 55, image: demoImages.legs },
-    { name: "Ombros e Abdomen", day: "Sabado", minutes: 45, image: demoImages.shoulders }
+    { name: "Ombros e Abdômen", day: "Sábado", minutes: 45, image: demoImages.shoulders }
   ];
 
   return (
@@ -72,7 +72,7 @@ export default async function HomePage() {
         />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[1.35rem] font-black leading-tight tracking-tight">Bom dia, {firstName}!</h1>
-          <p className="text-sm text-[var(--muted)]">Foque hoje, colha amanha.</p>
+          <p className="text-sm text-[var(--muted)]">Foque hoje, colha amanhã.</p>
         </div>
         <NotificationButton />
         <img
@@ -97,8 +97,8 @@ export default async function HomePage() {
         <div className="grid grid-cols-4 gap-2">
           <Metric label="kcal queimadas" value={String(kcal)} icon={<Flame size={20} fill="currentColor" />} />
           <Metric label="min de treino" value={String(todayMinutes)} icon={<Clock3 size={20} />} color="var(--info)" />
-          <Metric label="exercicios" value={String(exercisesDone)} icon={<Dumbbell size={20} />} color="var(--purple)" />
-          <Metric label="metas concluidas" value={`${completedGoals}/${totalGoals}`} icon={<Target size={20} />} color="var(--warning)" />
+          <Metric label="exercícios" value={String(exercisesDone)} icon={<Dumbbell size={20} />} color="var(--purple)" />
+          <Metric label="metas concluídas" value={`${completedGoals}/${totalGoals}`} icon={<Target size={20} />} color="var(--warning)" />
         </div>
       </Card>
 
@@ -118,7 +118,7 @@ export default async function HomePage() {
             <Clock3 size={16} className="text-[var(--primary)]" />
             {data.displayWorkout.estimated_duration_minutes || 50} min
             <span>|</span>
-            {data.displayWorkout.workout_exercises?.length || 8} exercicios
+            {data.displayWorkout.workout_exercises?.length || 8} exercícios
           </p>
           <Link
             href={data.hasRealWorkout ? `/workouts/${data.displayWorkout.id}/session` : "/workouts/new"}
@@ -145,12 +145,12 @@ export default async function HomePage() {
           <Card className="rounded-[20px] p-3.5">
             <div className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
               <TrendingUp className="text-[var(--primary)]" size={17} />
-              Treinos esta semana
+              Treinos nesta semana
             </div>
             <p className="text-2xl font-black">
               <span className="text-[var(--primary)]">{weeklyDone}</span>/6
             </p>
-            <p className="text-xs text-[var(--muted)]">Treinos concluidos</p>
+            <p className="text-xs text-[var(--muted)]">Treinos concluídos</p>
             <div className="mt-3 h-1.5 rounded-full bg-white/10">
               <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.min((weeklyDone / 6) * 100, 100)}%` }} />
             </div>
@@ -158,7 +158,7 @@ export default async function HomePage() {
           <Card className="rounded-[20px] p-3.5">
             <div className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
               <Flame className="text-[var(--warning)]" size={17} fill="currentColor" />
-              Sequencia atual
+              Sequência atual
             </div>
             <p className="text-2xl font-black text-[var(--warning)]">{streak}</p>
             <p className="text-xs text-white">dias consecutivos</p>
@@ -171,7 +171,7 @@ export default async function HomePage() {
 
       <section>
         <SectionTitle
-          title="Proximos treinos"
+          title="Próximos treinos"
           action={
             <Link href="/workouts" className="flex items-center gap-1 text-sm font-black text-[var(--primary)]">
               Ver todos <ChevronRight size={18} />

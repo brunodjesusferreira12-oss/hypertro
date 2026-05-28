@@ -4,29 +4,32 @@ const optionalUrl = z
   .string()
   .trim()
   .optional()
-  .refine((value) => !value || z.string().url().safeParse(value).success, "Informe uma URL valida");
+  .refine((value) => !value || z.string().url().safeParse(value).success, "Informe uma URL válida");
+
+const optionalMetric = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((value) => (value === "" || value === null ? undefined : value), schema.optional());
 
 export const loginSchema = z.object({
-  email: z.string().email("Informe um e-mail valido"),
+  email: z.string().email("Informe um e-mail válido"),
   password: z.string().min(6, "A senha precisa ter pelo menos 6 caracteres"),
   remember: z.boolean().optional()
 });
 
 export const signupSchema = z.object({
   name: z.string().min(2, "Informe seu nome"),
-  email: z.string().email("Informe um e-mail valido"),
+  email: z.string().email("Informe um e-mail válido"),
   password: z.string().min(6, "A senha precisa ter pelo menos 6 caracteres")
 });
 
 export const exerciseSchema = z.object({
-  name: z.string().min(2, "Informe o nome do exercicio"),
+  name: z.string().min(2, "Informe o nome do exercício"),
   primary_muscle: z.string().min(2, "Selecione o grupo muscular"),
   secondary_muscles: z.string().optional(),
   equipment: z.string().min(2, "Informe o equipamento"),
   exercise_type: z.enum(["strength", "cardio", "functional"]),
   level: z.enum(["beginner", "intermediate", "advanced"]),
-  mechanics: z.string().min(2, "Informe a mecanica"),
-  description: z.string().max(200, "Use no maximo 200 caracteres").optional(),
+  mechanics: z.string().min(2, "Informe a mecânica"),
+  description: z.string().max(200, "Use no máximo 200 caracteres").optional(),
   image_url: optionalUrl,
   video_url: optionalUrl,
   tips: z.string().optional()
@@ -38,7 +41,7 @@ export const workoutSchema = z.object({
   muscle_groups: z.string().min(2, "Informe os grupos musculares"),
   estimated_duration_minutes: z.coerce.number().min(10).max(300),
   days_of_week: z.array(z.coerce.number().min(0).max(6)).min(1, "Escolha ao menos um dia"),
-  exercise_ids: z.array(z.string().uuid()).min(1, "Escolha ao menos um exercicio"),
+  exercise_ids: z.array(z.string().uuid()).min(1, "Escolha ao menos um exercício"),
   sets: z.coerce.number().min(1).max(12),
   target_reps_min: z.coerce.number().min(1).max(100),
   target_reps_max: z.coerce.number().min(1).max(100),
@@ -47,7 +50,7 @@ export const workoutSchema = z.object({
 });
 
 export const goalSchema = z.object({
-  title: z.string().min(2, "Informe o titulo da meta"),
+  title: z.string().min(2, "Informe o título da meta"),
   goal_type: z.enum(["weight", "frequency", "load", "time", "muscle_mass"]),
   target_value: z.coerce.number().min(0),
   current_value: z.coerce.number().min(0),
@@ -60,24 +63,51 @@ export const goalSchema = z.object({
 export const profileSchema = z.object({
   full_name: z.string().min(2, "Informe seu nome"),
   avatar_url: optionalUrl,
+  birth_date: z.string().optional(),
+  sex: z.enum(["male", "female", "other"]).optional(),
+  activity_level: z.enum(["sedentary", "light", "moderate", "active", "athlete"]).optional(),
   height_cm: z.coerce.number().min(80).max(250),
   current_weight_kg: z.coerce.number().min(20).max(400),
   initial_weight_kg: z.coerce.number().min(20).max(400),
   desired_weight_kg: z.coerce.number().min(20).max(400),
-  main_goal: z.string().min(2, "Informe sua meta principal")
+  main_goal: z.string().min(2, "Informe sua meta principal"),
+  primary_goal: z.enum(["muscle_gain", "fat_loss", "performance", "wellness", "other"]).optional(),
+  goal_deadline_months: optionalMetric(z.coerce.number().min(1).max(60))
 });
 
 export const bodyMeasurementSchema = z.object({
   measured_at: z.string().min(1),
   weight_kg: z.coerce.number().min(20).max(400),
-  body_fat_percent: z.coerce.number().min(0).max(80).optional(),
-  muscle_mass_kg: z.coerce.number().min(0).max(200).optional(),
-  chest_cm: z.coerce.number().min(0).max(250).optional(),
-  waist_cm: z.coerce.number().min(0).max(250).optional(),
-  hips_cm: z.coerce.number().min(0).max(250).optional(),
-  arm_cm: z.coerce.number().min(0).max(100).optional(),
-  thigh_cm: z.coerce.number().min(0).max(140).optional(),
+  body_fat_percent: optionalMetric(z.coerce.number().min(0).max(80)),
+  muscle_mass_kg: optionalMetric(z.coerce.number().min(0).max(200)),
+  neck_cm: optionalMetric(z.coerce.number().min(0).max(100)),
+  chest_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  waist_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  hips_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  arm_cm: optionalMetric(z.coerce.number().min(0).max(100)),
+  thigh_cm: optionalMetric(z.coerce.number().min(0).max(140)),
+  calf_cm: optionalMetric(z.coerce.number().min(0).max(100)),
   notes: z.string().optional()
+});
+
+export const onboardingSchema = z.object({
+  full_name: z.string().min(2, "Informe seu nome completo"),
+  birth_date: z.string().min(1, "Informe sua data de nascimento"),
+  sex: z.enum(["male", "female", "other"]),
+  activity_level: z.enum(["sedentary", "light", "moderate", "active", "athlete"]),
+  height_cm: z.coerce.number().min(80).max(250),
+  current_weight_kg: z.coerce.number().min(20).max(400),
+  neck_cm: optionalMetric(z.coerce.number().min(0).max(100)),
+  chest_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  waist_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  hips_cm: optionalMetric(z.coerce.number().min(0).max(250)),
+  arm_cm: optionalMetric(z.coerce.number().min(0).max(100)),
+  thigh_cm: optionalMetric(z.coerce.number().min(0).max(140)),
+  calf_cm: optionalMetric(z.coerce.number().min(0).max(100)),
+  body_fat_percent: optionalMetric(z.coerce.number().min(0).max(80)),
+  muscle_mass_kg: optionalMetric(z.coerce.number().min(0).max(200)),
+  primary_goal: z.enum(["muscle_gain", "fat_loss", "performance", "wellness", "other"]),
+  goal_deadline_months: optionalMetric(z.coerce.number().min(1).max(60))
 });
 
 export const settingsSchema = z.object({
@@ -116,9 +146,11 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 export type BodyMeasurementInput = z.infer<typeof bodyMeasurementSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;
 export type CompleteWorkoutSessionInput = z.infer<typeof completeWorkoutSessionSchema>;
+export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
 export type WorkoutFormValues = z.input<typeof workoutSchema>;
 export type GoalFormValues = z.input<typeof goalSchema>;
 export type ProfileFormValues = z.input<typeof profileSchema>;
 export type BodyMeasurementFormValues = z.input<typeof bodyMeasurementSchema>;
 export type SettingsFormValues = z.input<typeof settingsSchema>;
+export type OnboardingFormValues = z.input<typeof onboardingSchema>;

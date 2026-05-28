@@ -26,18 +26,18 @@ export function NotificationButton() {
 
   const permissionLabel =
     permission === "granted"
-      ? "Notificacoes ativas no dispositivo"
+      ? "Notificações ativas no dispositivo"
       : permission === "denied"
-        ? "Permissao bloqueada no navegador"
+        ? "Permissão bloqueada no navegador"
         : permission === "unsupported"
-          ? "Navegador sem suporte a notificacoes"
-          : "Permitir notificacoes no dispositivo";
+          ? "Navegador sem suporte a notificações"
+          : "Permitir notificações no dispositivo";
 
   return (
     <div className="relative">
       <button
         type="button"
-        aria-label="Abrir notificacoes"
+        aria-label="Abrir notificações"
         onClick={() => setOpen(true)}
         className="relative grid size-10 place-items-center rounded-xl bg-white/5 text-white transition active:scale-95 hover:bg-white/10"
       >
@@ -57,13 +57,13 @@ export function NotificationButton() {
                   <BellRing size={22} />
                 </span>
                 <div>
-                  <h2 className="text-lg font-black leading-tight">Notificacoes</h2>
+                  <h2 className="text-lg font-black leading-tight">Notificações</h2>
                   <p className="mt-0.5 text-xs text-[var(--muted)]">Alertas de treino e lembretes</p>
                 </div>
               </div>
               <button
                 type="button"
-                aria-label="Fechar notificacoes"
+                aria-label="Fechar notificações"
                 onClick={() => setOpen(false)}
                 className="grid size-9 place-items-center rounded-xl bg-white/5 text-[var(--muted)]"
               >
@@ -79,7 +79,7 @@ export function NotificationButton() {
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-black">Nenhum alerta novo</h3>
                   <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
-                    Seus proximos lembretes de treino vao aparecer aqui.
+                    Seus próximos lembretes de treino vão aparecer aqui.
                   </p>
                 </div>
               </div>

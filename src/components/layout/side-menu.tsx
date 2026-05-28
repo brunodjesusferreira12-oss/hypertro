@@ -27,20 +27,20 @@ import { cn } from "@/lib/utils";
 const primaryItems = [
   { href: "/home", label: "Inicio", icon: Home },
   { href: "/workouts", label: "Treinos", icon: Dumbbell },
-  { href: "/exercises", label: "Exercicios", icon: Activity },
+  { href: "/exercises", label: "Exercícios", icon: Activity },
   { href: "/goals", label: "Metas", icon: Target },
-  { href: "/statistics", label: "Estatisticas", icon: BarChart3 }
+  { href: "/statistics", label: "Estatísticas", icon: BarChart3 }
 ];
 
 const generalItems = [
-  { href: "/exercises", label: "Biblioteca de exercicios", icon: BookOpen },
+  { href: "/exercises", label: "Biblioteca de exercícios", icon: BookOpen },
   { href: "/statistics", label: "Historico de treinos", icon: ClipboardList },
-  { href: "/profile#medidas", label: "Evolucao corporal", icon: Ruler }
+  { href: "/profile#medidas", label: "Evolução corporal", icon: Ruler }
 ];
 
 const settingsItems = [
-  { href: "/profile#configuracoes", label: "Configuracoes", icon: Settings },
-  { href: "/profile#configuracoes", label: "Notificacoes", icon: Bell },
+  { href: "/profile#configuracoes", label: "Configurações", icon: Settings },
+  { href: "/profile#configuracoes", label: "Notificações", icon: Bell },
   { href: "/profile", label: "Ajuda e suporte", icon: HelpCircle },
   { href: "/profile", label: "Privacidade", icon: ShieldCheck }
 ];
@@ -118,7 +118,7 @@ export function SideMenu({
               ))}
             </MenuGroup>
 
-            <MenuGroup label="Configuracoes">
+            <MenuGroup label="Configurações">
               {settingsItems.map((item) => (
                 <MenuLink key={`${item.href}-${item.label}`} item={item} active={false} onClick={() => setOpen(false)} />
               ))}

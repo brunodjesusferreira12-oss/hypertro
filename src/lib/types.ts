@@ -2,6 +2,9 @@ export type ExerciseType = "strength" | "cardio" | "functional";
 export type ExerciseLevel = "beginner" | "intermediate" | "advanced";
 export type GoalType = "weight" | "frequency" | "load" | "time" | "muscle_mass";
 export type GoalStatus = "active" | "completed" | "paused" | "cancelled";
+export type Sex = "male" | "female" | "other";
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "athlete";
+export type PrimaryGoal = "muscle_gain" | "fat_loss" | "performance" | "wellness" | "other";
 
 export type Profile = {
   id: string;
@@ -13,6 +16,12 @@ export type Profile = {
   initial_weight_kg: number | null;
   desired_weight_kg: number | null;
   main_goal: string | null;
+  birth_date?: string | null;
+  sex?: Sex | null;
+  activity_level?: ActivityLevel | null;
+  primary_goal?: PrimaryGoal | null;
+  goal_deadline_months?: number | null;
+  onboarding_completed_at?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -109,11 +118,13 @@ export type BodyMeasurement = {
   weight_kg: number | null;
   body_fat_percent: number | null;
   muscle_mass_kg: number | null;
+  neck_cm?: number | null;
   chest_cm: number | null;
   waist_cm: number | null;
   hips_cm: number | null;
   arm_cm: number | null;
   thigh_cm: number | null;
+  calf_cm?: number | null;
   notes: string | null;
   created_at: string;
   updated_at: string;

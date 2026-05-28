@@ -174,7 +174,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   const timerProgress = Math.max(7, Math.min(100, displayProgress));
   const progressWidth = `${Math.max(displayProgress, 7)}%`;
   const subtitle = workout.objective ? `Treino • ${workout.objective}` : "Treino • Hypertro";
-  const completedSetsLabel = completedSets === 1 ? "1 serie salva" : `${completedSets} series salvas`;
+  const completedSetsLabel = completedSets === 1 ? "1 série salva" : `${completedSets} séries salvas`;
 
   return (
     <div className="-mx-3.5 min-h-dvh overscroll-y-auto bg-[radial-gradient(circle_at_50%_0%,rgba(125,224,71,0.09),transparent_19rem),#05090c] px-4 pb-[17rem] pt-[max(1rem,env(safe-area-inset-top))]">

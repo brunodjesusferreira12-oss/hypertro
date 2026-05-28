@@ -8,9 +8,13 @@ const musclePalette: Record<string, Palette> = {
   Pernas: { accent: "#9b5cff", glow: "#2b174c" },
   Ombros: { accent: "#ff9b35", glow: "#472912" },
   Biceps: { accent: "#38c6c6", glow: "#133d3d" },
+  Bíceps: { accent: "#38c6c6", glow: "#133d3d" },
   Triceps: { accent: "#ff5ea8", glow: "#4d1833" },
+  Tríceps: { accent: "#ff5ea8", glow: "#4d1833" },
   Abdomen: { accent: "#e8f451", glow: "#3d4117" },
+  Abdômen: { accent: "#e8f451", glow: "#3d4117" },
   Gluteos: { accent: "#7de047", glow: "#173b22" },
+  Glúteos: { accent: "#7de047", glow: "#173b22" },
   Cardio: { accent: "#ff5d5d", glow: "#4a1b1b" },
   Funcional: { accent: "#7de047", glow: "#173b22" }
 };

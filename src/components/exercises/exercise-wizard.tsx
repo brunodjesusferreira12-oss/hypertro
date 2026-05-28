@@ -222,11 +222,11 @@ export function ExerciseWizard({
         <Card className="grid gap-4">
           <h2 className="text-xl font-black">Revisar exercício</h2>
           <div className="grid gap-3 text-sm text-[var(--muted)]">
-            <ReviewLine label="Nome" value={values.name || "Nao informado"} />
-            <ReviewLine label="Grupo" value={values.primary_muscle || "Nao informado"} />
-            <ReviewLine label="Equipamento" value={values.equipment || "Nao informado"} />
+            <ReviewLine label="Nome" value={values.name || "Não informado"} />
+            <ReviewLine label="Grupo" value={values.primary_muscle || "Não informado"} />
+            <ReviewLine label="Equipamento" value={values.equipment || "Não informado"} />
             <ReviewLine label="Tipo" value={values.exercise_type} />
-            <ReviewLine label="Nível" value={values.level || "Nao informado"} />
+            <ReviewLine label="Nível" value={values.level || "Não informado"} />
           </div>
           {values.image_url ? <img src={values.image_url} alt="" className="h-44 rounded-[20px] object-cover" /> : null}
         </Card>

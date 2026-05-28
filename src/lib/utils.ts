@@ -5,8 +5,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"];
-export const muscleGroups = ["Peito", "Costas", "Pernas", "Ombros", "Biceps", "Triceps", "Abdomen", "Gluteos"];
-export const equipmentOptions = ["Barra", "Halteres", "Maquina", "Cabo", "Peso corporal", "Esteira", "Bike", "Elastico"];
+export const muscleGroups = ["Peito", "Costas", "Pernas", "Ombros", "Bíceps", "Tríceps", "Abdômen", "Glúteos"];
+export const equipmentOptions = ["Barra", "Halteres", "Máquina", "Cabo", "Peso corporal", "Esteira", "Bike", "Elástico"];
 
 export function splitTextList(value?: string | null) {
   if (!value) return [];

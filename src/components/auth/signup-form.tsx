@@ -37,7 +37,7 @@ export function SignupForm() {
       password: values.password,
       options: {
         data: { full_name: values.name },
-        emailRedirectTo: `${origin}/auth/callback?next=/home`
+        emailRedirectTo: `${origin}/auth/callback?next=/onboarding`
       }
     });
 
@@ -53,7 +53,7 @@ export function SignupForm() {
     }
 
     if (data.session) {
-      router.push("/home");
+      router.push("/onboarding");
       router.refresh();
       return;
     }
@@ -70,7 +70,7 @@ export function SignupForm() {
         <Input placeholder="seu@email.com" autoComplete="email" {...register("email")} />
       </Field>
       <Field label="Senha" error={errors.password?.message}>
-        <Input type="password" placeholder="Minimo de 6 caracteres" autoComplete="new-password" {...register("password")} />
+        <Input type="password" placeholder="Mínimo de 6 caracteres" autoComplete="new-password" {...register("password")} />
       </Field>
       {message ? <p className="rounded-2xl border border-[var(--border)] bg-white/5 p-3 text-sm text-[var(--muted)]">{message}</p> : null}
       <Button type="submit" className="h-12 w-full" disabled={loading}>
@@ -78,7 +78,7 @@ export function SignupForm() {
       </Button>
       <SocialAuthButtons />
       <p className="text-center text-[13px] text-[var(--muted)]">
-        Ja tem conta?{" "}
+        Já tem conta?{" "}
         <Link href="/login" className="font-black text-[var(--primary)] underline">
           Entrar
         </Link>

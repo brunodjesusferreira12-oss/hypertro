@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     default: "Hypertro",
     template: "%s | Hypertro"
   },
-  description: "Sistema de treinos, exercicios, metas e evolucao corporal.",
+  description: "Sistema de treinos, exercícios, metas e evolução corporal.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

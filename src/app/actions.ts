@@ -8,6 +8,7 @@ import {
   completeWorkoutSessionSchema,
   exerciseSchema,
   goalSchema,
+  onboardingSchema,
   profileSchema,
   settingsSchema,
   workoutSchema,
@@ -15,10 +16,12 @@ import {
   type CompleteWorkoutSessionInput,
   type ExerciseInput,
   type GoalInput,
+  type OnboardingInput,
   type ProfileInput,
   type SettingsInput,
   type WorkoutInput
 } from "@/lib/schemas";
+import type { GoalType, PrimaryGoal } from "@/lib/types";
 import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/strava";
 import { splitTextList } from "@/lib/utils";
 
@@ -43,7 +46,7 @@ async function getSessionContext() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { supabase, user: null, error: { ok: false, message: "Sessao expirada. Entre novamente." } satisfies ActionResult };
+    return { supabase, user: null, error: { ok: false, message: "Sessão expirada. Entre novamente." } satisfies ActionResult };
   }
 
   return { supabase, user, error: null };
@@ -111,7 +114,7 @@ export async function createExerciseAction(input: ExerciseInput): Promise<Action
   revalidatePath("/exercises");
   revalidatePath("/home");
 
-  return { ok: true, message: "Exercicio cadastrado com sucesso." };
+  return { ok: true, message: "Exercício cadastrado com sucesso." };
 }
 
 export async function updateExerciseAction(id: string, input: ExerciseInput): Promise<ActionResult> {
@@ -149,7 +152,7 @@ export async function updateExerciseAction(id: string, input: ExerciseInput): Pr
   revalidatePath(`/exercises/${id}/edit`);
   revalidatePath("/home");
 
-  return { ok: true, message: "Exercicio atualizado." };
+  return { ok: true, message: "Exercício atualizado." };
 }
 
 export async function deleteExerciseAction(id: string): Promise<ActionResult> {
@@ -168,7 +171,7 @@ export async function deleteExerciseAction(id: string): Promise<ActionResult> {
   }
 
   revalidatePath("/exercises");
-  return { ok: true, message: "Exercicio excluido." };
+  return { ok: true, message: "Exercício excluido." };
 }
 
 export async function createWorkoutAction(input: WorkoutInput): Promise<ActionResult> {
@@ -197,7 +200,7 @@ export async function createWorkoutAction(input: WorkoutInput): Promise<ActionRe
     .single();
 
   if (workoutError || !workout) {
-    return { ok: false, message: workoutError?.message || "Nao foi possivel criar o treino." };
+    return { ok: false, message: workoutError?.message || "Não foi possível criar o treino." };
   }
 
   const rows = accessible.ids.map((exerciseId, index) => ({
@@ -384,11 +387,16 @@ export async function updateProfileAction(input: ProfileInput): Promise<ActionRe
         user_id: user.id,
         full_name: values.full_name,
         avatar_url: values.avatar_url || null,
+        birth_date: values.birth_date || null,
+        sex: values.sex || null,
+        activity_level: values.activity_level || null,
         height_cm: values.height_cm,
         current_weight_kg: values.current_weight_kg,
         initial_weight_kg: values.initial_weight_kg,
         desired_weight_kg: values.desired_weight_kg,
-        main_goal: values.main_goal
+        main_goal: values.main_goal,
+        primary_goal: values.primary_goal || null,
+        goal_deadline_months: values.goal_deadline_months || null
       },
       { onConflict: "user_id" }
     );
@@ -398,6 +406,93 @@ export async function updateProfileAction(input: ProfileInput): Promise<ActionRe
   revalidatePath("/profile");
   revalidatePath("/home");
   return { ok: true, message: "Perfil atualizado." };
+}
+
+export async function completeOnboardingAction(input: OnboardingInput): Promise<ActionResult> {
+  const parsed = onboardingSchema.safeParse(input);
+  if (!parsed.success) return zodFailure(parsed.error);
+
+  const { supabase, user, error } = await getSessionContext();
+  if (error || !user) return error;
+
+  const values = parsed.data;
+  const goal = getOnboardingGoal(values.primary_goal);
+  const dueDate = values.goal_deadline_months ? addMonths(new Date(), values.goal_deadline_months).toISOString().slice(0, 10) : null;
+  const desiredWeightKg = getDesiredWeight(values.primary_goal, values.current_weight_kg);
+  const goalStartValue =
+    values.primary_goal === "muscle_gain"
+      ? values.muscle_mass_kg || 0
+      : values.primary_goal === "fat_loss"
+        ? values.current_weight_kg
+        : 0;
+  const goalTargetValue =
+    values.primary_goal === "muscle_gain"
+      ? goalStartValue > 0
+        ? goalStartValue + 5
+        : 5
+      : values.primary_goal === "fat_loss"
+        ? desiredWeightKg
+        : goal.targetValue;
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        user_id: user.id,
+        full_name: values.full_name,
+        birth_date: values.birth_date,
+        sex: values.sex,
+        activity_level: values.activity_level,
+        height_cm: values.height_cm,
+        current_weight_kg: values.current_weight_kg,
+        initial_weight_kg: values.current_weight_kg,
+        desired_weight_kg: desiredWeightKg,
+        main_goal: goal.title,
+        primary_goal: values.primary_goal,
+        goal_deadline_months: values.goal_deadline_months || null,
+        onboarding_completed_at: new Date().toISOString()
+      },
+      { onConflict: "user_id" }
+    );
+
+  if (profileError) return { ok: false, message: profileError.message };
+
+  const { error: measurementError } = await supabase.from("body_measurements").insert({
+    user_id: user.id,
+    measured_at: new Date().toISOString().slice(0, 10),
+    weight_kg: values.current_weight_kg,
+    body_fat_percent: values.body_fat_percent || null,
+    muscle_mass_kg: values.muscle_mass_kg || null,
+    neck_cm: values.neck_cm || null,
+    chest_cm: values.chest_cm || null,
+    waist_cm: values.waist_cm || null,
+    hips_cm: values.hips_cm || null,
+    arm_cm: values.arm_cm || null,
+    thigh_cm: values.thigh_cm || null,
+    calf_cm: values.calf_cm || null,
+    notes: "Registro inicial do onboarding"
+  });
+
+  if (measurementError) return { ok: false, message: measurementError.message };
+
+  await supabase.from("goals").insert({
+    user_id: user.id,
+    title: goal.title,
+    goal_type: goal.type,
+    start_value: goalStartValue,
+    current_value: goalStartValue,
+    target_value: goalTargetValue,
+    unit: goal.unit,
+    due_date: dueDate,
+    status: "active"
+  });
+
+  revalidatePath("/home");
+  revalidatePath("/profile");
+  revalidatePath("/statistics");
+  revalidatePath("/onboarding");
+
+  return { ok: true, message: "Cadastro inicial concluído." };
 }
 
 export async function updateSettingsAction(input: SettingsInput): Promise<ActionResult> {
@@ -420,7 +515,7 @@ export async function updateSettingsAction(input: SettingsInput): Promise<Action
   if (updateError) return { ok: false, message: updateError.message };
 
   revalidatePath("/profile");
-  return { ok: true, message: "Preferencias salvas." };
+  return { ok: true, message: "Preferências salvas." };
 }
 
 export async function disconnectConnectedAccountAction(provider: "strava"): Promise<ActionResult> {
@@ -436,7 +531,7 @@ export async function disconnectConnectedAccountAction(provider: "strava"): Prom
   if (deleteError) return { ok: false, message: deleteError.message };
 
   revalidatePath("/profile");
-  return { ok: true, message: "Conexao removida." };
+  return { ok: true, message: "Conexão removida." };
 }
 
 export async function addBodyMeasurementAction(input: BodyMeasurementInput): Promise<ActionResult> {
@@ -451,11 +546,13 @@ export async function addBodyMeasurementAction(input: BodyMeasurementInput): Pro
     ...parsed.data,
     body_fat_percent: parsed.data.body_fat_percent || null,
     muscle_mass_kg: parsed.data.muscle_mass_kg || null,
+    neck_cm: parsed.data.neck_cm || null,
     chest_cm: parsed.data.chest_cm || null,
     waist_cm: parsed.data.waist_cm || null,
     hips_cm: parsed.data.hips_cm || null,
     arm_cm: parsed.data.arm_cm || null,
     thigh_cm: parsed.data.thigh_cm || null,
+    calf_cm: parsed.data.calf_cm || null,
     notes: parsed.data.notes || null
   });
 
@@ -493,7 +590,7 @@ export async function completeWorkoutSessionAction(input: CompleteWorkoutSession
     .single();
 
   if (sessionError || !session) {
-    return { ok: false, message: sessionError?.message || "Nao foi possivel finalizar o treino." };
+    return { ok: false, message: sessionError?.message || "Não foi possível finalizar o treino." };
   }
 
   const rows = values.sets.map((set) => ({
@@ -530,18 +627,42 @@ export async function completeWorkoutSessionAction(input: CompleteWorkoutSession
   return { ok: true, message: getWorkoutCompletionMessage(stravaResult) };
 }
 
+function getOnboardingGoal(primaryGoal: PrimaryGoal): { title: string; type: GoalType; unit: string; targetValue: number } {
+  const goals = {
+    muscle_gain: { title: "Ganho de massa muscular", type: "muscle_mass", unit: "kg", targetValue: 5 },
+    fat_loss: { title: "Perda de gordura", type: "weight", unit: "kg", targetValue: 0 },
+    performance: { title: "Melhora de performance", type: "frequency", unit: "treinos/semana", targetValue: 4 },
+    wellness: { title: "Saúde e bem-estar", type: "time", unit: "min/semana", targetValue: 180 },
+    other: { title: "Objetivo personalizado", type: "frequency", unit: "treinos/semana", targetValue: 3 }
+  } satisfies Record<PrimaryGoal, { title: string; type: GoalType; unit: string; targetValue: number }>;
+
+  return goals[primaryGoal];
+}
+
+function getDesiredWeight(primaryGoal: PrimaryGoal, currentWeightKg: number) {
+  if (primaryGoal === "fat_loss") return Number((currentWeightKg * 0.93).toFixed(1));
+  if (primaryGoal === "muscle_gain") return Number((currentWeightKg + 5).toFixed(1));
+  return currentWeightKg;
+}
+
+function addMonths(date: Date, months: number) {
+  const next = new Date(date);
+  next.setMonth(next.getMonth() + months);
+  return next;
+}
+
 function getWorkoutCompletionMessage(stravaResult: StravaExportResult) {
   if (stravaResult.status === "exported") {
-    return "Treino finalizado, historico salvo e enviado ao Strava.";
+    return "Treino finalizado, histórico salvo e enviado ao Strava.";
   }
 
   if (stravaResult.status === "skipped" && stravaResult.reason === "missing_write_scope") {
-    return "Treino salvo. Reconecte o Strava no perfil para liberar envio automatico.";
+    return "Treino salvo. Reconecte o Strava no perfil para liberar envio automático.";
   }
 
   if (stravaResult.status === "failed") {
-    return "Treino salvo. Nao consegui enviar ao Strava agora; tente reconectar pelo perfil.";
+    return "Treino salvo. Não consegui enviar ao Strava agora; tente reconectar pelo perfil.";
   }
 
-  return "Treino finalizado e historico salvo.";
+  return "Treino finalizado e histórico salvo.";
 }

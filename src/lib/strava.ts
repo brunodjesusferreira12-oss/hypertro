@@ -206,15 +206,15 @@ async function buildStravaDescription(supabase: SupabaseServerClient, input: Str
   const minutes = Math.round(input.durationSeconds / 60);
   const lines = [
     "Treino registrado automaticamente pelo Hypertro.",
-    `Duracao: ${minutes} min`,
-    `Series concluidas: ${input.sets.length}`,
+    `Duração: ${minutes} min`,
+    `Séries concluídas: ${input.sets.length}`,
     totalVolume > 0 ? `Volume: ${Math.round(totalVolume).toLocaleString("pt-BR")} kg` : null,
     "",
-    "Exercicios:"
+    "Exercícios:"
   ].filter(Boolean) as string[];
 
   grouped.forEach((sets, exerciseId) => {
-    const name = exerciseNames.get(exerciseId) || "Exercicio";
+    const name = exerciseNames.get(exerciseId) || "Exercício";
     const summary = sets
       .map((set) => {
         const reps = set.reps ?? 0;

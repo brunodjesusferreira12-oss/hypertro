@@ -48,9 +48,22 @@ create table if not exists public.profiles (
   initial_weight_kg numeric(6,2) check (initial_weight_kg is null or initial_weight_kg between 20 and 400),
   desired_weight_kg numeric(6,2) check (desired_weight_kg is null or desired_weight_kg between 20 and 400),
   main_goal text,
+  birth_date date,
+  sex text check (sex is null or sex in ('male', 'female', 'other')),
+  activity_level text check (activity_level is null or activity_level in ('sedentary', 'light', 'moderate', 'active', 'athlete')),
+  primary_goal text check (primary_goal is null or primary_goal in ('muscle_gain', 'fat_loss', 'performance', 'wellness', 'other')),
+  goal_deadline_months integer check (goal_deadline_months is null or goal_deadline_months between 1 and 60),
+  onboarding_completed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists birth_date date;
+alter table public.profiles add column if not exists sex text;
+alter table public.profiles add column if not exists activity_level text;
+alter table public.profiles add column if not exists primary_goal text;
+alter table public.profiles add column if not exists goal_deadline_months integer;
+alter table public.profiles add column if not exists onboarding_completed_at timestamptz;
 
 create table if not exists public.exercises (
   id uuid primary key default gen_random_uuid(),
@@ -196,15 +209,20 @@ create table if not exists public.body_measurements (
   weight_kg numeric(6,2) check (weight_kg is null or weight_kg between 20 and 400),
   body_fat_percent numeric(5,2) check (body_fat_percent is null or body_fat_percent between 0 and 80),
   muscle_mass_kg numeric(6,2) check (muscle_mass_kg is null or muscle_mass_kg between 0 and 200),
+  neck_cm numeric(6,2) check (neck_cm is null or neck_cm between 0 and 100),
   chest_cm numeric(6,2) check (chest_cm is null or chest_cm between 0 and 250),
   waist_cm numeric(6,2) check (waist_cm is null or waist_cm between 0 and 250),
   hips_cm numeric(6,2) check (hips_cm is null or hips_cm between 0 and 250),
   arm_cm numeric(6,2) check (arm_cm is null or arm_cm between 0 and 100),
   thigh_cm numeric(6,2) check (thigh_cm is null or thigh_cm between 0 and 140),
+  calf_cm numeric(6,2) check (calf_cm is null or calf_cm between 0 and 100),
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.body_measurements add column if not exists neck_cm numeric(6,2);
+alter table public.body_measurements add column if not exists calf_cm numeric(6,2);
 
 create table if not exists public.goals (
   id uuid primary key default gen_random_uuid(),

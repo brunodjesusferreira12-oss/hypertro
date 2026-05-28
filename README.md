@@ -86,7 +86,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
-# Opcional: conexao Strava em Perfil > Conexoes
+# Opcional: conexão Strava em Perfil > Conexões
 STRAVA_CLIENT_ID=your-strava-client-id
 STRAVA_CLIENT_SECRET=your-strava-client-secret
 ```
@@ -158,7 +158,7 @@ npm run exercise-images:generate -- --only "Supino Reto Barra"
 
 ### Alternativa usando ChatGPT Plus
 
-Se voce nao tiver billing ativo na OpenAI API, use o ChatGPT Plus manualmente:
+Se você não tiver billing ativo na OpenAI API, use o ChatGPT Plus manualmente:
 
 ```bash
 npm run exercise-images:chatgpt
@@ -170,7 +170,7 @@ Esse comando cria prompts separados por grupo muscular em:
 public/exercise-images/chatgpt-prompts/
 ```
 
-Abra `public/exercise-images/chatgpt-prompts/index.md`, escolha um grupo muscular, copie o prompt de cada exercicio no ChatGPT Plus, baixe a imagem gerada e coloque o arquivo em:
+Abra `public/exercise-images/chatgpt-prompts/index.md`, escolha um grupo muscular, copie o prompt de cada exercício no ChatGPT Plus, baixe a imagem gerada e coloque o arquivo em:
 
 ```text
 public/exercise-images/inbox/
@@ -188,7 +188,7 @@ Depois importe tudo para o app:
 npm run exercise-images:import
 ```
 
-O importador copia as imagens para `public/exercise-images/`, gera um relatorio em `public/exercise-images/import-report.json` e cria o SQL `supabase/update_imported_exercise_images.sql`. Rode esse SQL no Supabase depois de importar as imagens.
+O importador copia as imagens para `public/exercise-images/`, gera um relatório em `public/exercise-images/import-report.json` e cria o SQL `supabase/update_imported_exercise_images.sql`. Rode esse SQL no Supabase depois de importar as imagens.
 
 Ele cria:
 
@@ -221,6 +221,17 @@ Também inclui:
 - trigger para criar `profiles` e `user_settings` após cadastro
 - Row Level Security em todas as tabelas
 - policies para `select`, `insert`, `update` e `delete` por `auth.uid() = user_id`
+
+### Atualizacao de onboarding e métricas
+
+Para habilitar a coleta inicial de dados do usuário, rode também:
+
+```sql
+-- Supabase SQL Editor
+-- arquivo: supabase/onboarding-metrics.sql
+```
+
+Esse SQL adiciona campos de nascimento, sexo, nível de atividade, objetivo principal, prazo do objetivo, conclusão do onboarding e novas medidas corporais como pescoço e panturrilha.
 
 ## Funcionalidades
 
@@ -382,7 +393,7 @@ git commit -m "feat: add hypertro app"
 Crie um repositório no GitHub e envie:
 
 ```bash
-git remote add origin https://github.com/seu-usuario/hypertro.git
+git remote add origin https://github.com/seu-usuário/hypertro.git
 git branch -M main
 git push -u origin main
 ```
