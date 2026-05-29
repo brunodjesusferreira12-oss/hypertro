@@ -41,7 +41,7 @@ export function LoginForm() {
     setLoading(false);
 
     if (error) {
-      setMessage(error.message);
+      setMessage(getLoginErrorMessage(error.message));
       return;
     }
 
@@ -113,4 +113,18 @@ export function LoginForm() {
       </p>
     </form>
   );
+}
+
+function getLoginErrorMessage(message: string) {
+  const normalized = message.toLowerCase();
+
+  if (normalized.includes("invalid login credentials")) {
+    return "E-mail ou senha incorretos.";
+  }
+
+  if (normalized.includes("email not confirmed")) {
+    return "Confirme seu e-mail antes de entrar.";
+  }
+
+  return "Não foi possível entrar. Tente novamente.";
 }
