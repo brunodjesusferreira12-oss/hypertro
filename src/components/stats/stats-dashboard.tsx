@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, CalendarDays, Clock3, Dumbbell, Flame, HeartPulse, Info, Scale, Target, TrendingUp, Weight } from "lucide-react";
 import { Card } from "@/components/ui";
@@ -29,8 +29,15 @@ const cardColors = {
   orange: "#ff902e"
 };
 
-export function StatsDashboard({ data }: { data: StatsData }) {
-  const [tab, setTab] = useState<TabId>("overview");
+const tabRoutes: Record<TabId, string> = {
+  overview: "/statistics",
+  workouts: "/statistics?tab=workouts",
+  exercises: "/statistics?tab=exercises",
+  body: "/statistics?tab=body"
+};
+
+export function StatsDashboard({ data, activeTab }: { data: StatsData; activeTab: string }) {
+  const tab = tabs.some((item) => item.id === activeTab) ? (activeTab as TabId) : "overview";
 
   return (
     <div className="grid gap-3">
@@ -50,17 +57,17 @@ export function StatsDashboard({ data }: { data: StatsData }) {
 
       <div className="grid grid-cols-4 rounded-xl border border-[var(--border)] bg-white/5 p-1">
         {tabs.map((item) => (
-          <button
+          <Link
             key={item.id}
-            type="button"
+            href={tabRoutes[item.id]}
+            scroll={false}
             aria-pressed={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={`min-h-10 rounded-lg px-1 text-xs font-black transition ${
+            className={`grid min-h-10 place-items-center rounded-lg px-1 text-xs font-black transition ${
               tab === item.id ? "bg-white/7 text-[var(--primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]" : "text-[var(--muted)] hover:bg-white/5"
             }`}
           >
             {item.label}
-          </button>
+          </Link>
         ))}
       </div>
 
