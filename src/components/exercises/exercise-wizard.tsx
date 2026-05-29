@@ -9,7 +9,7 @@ import { createExerciseAction, updateExerciseAction } from "@/app/actions";
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { exerciseSchema, type ExerciseInput } from "@/lib/schemas";
 import type { Exercise } from "@/lib/types";
-import { cn, equipmentOptions, muscleGroups } from "@/lib/utils";
+import { cn, equipmentOptions, formatMuscleGroup, muscleGroups } from "@/lib/utils";
 
 const steps = ["Informacoes", "Musculos", "Execucao", "Revisar"];
 
@@ -116,7 +116,7 @@ export function ExerciseWizard({
                 <option value="">Selecione</option>
                 {muscleGroups.map((muscle) => (
                   <option key={muscle} value={muscle}>
-                    {muscle}
+                    {formatMuscleGroup(muscle)}
                   </option>
                 ))}
               </Select>
@@ -183,7 +183,7 @@ export function ExerciseWizard({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {muscleGroups.map((muscle) => (
               <div key={muscle} className="rounded-xl border border-[var(--border)] bg-white/5 p-3 text-center text-sm font-bold text-[var(--muted)]">
-                {muscle}
+                {formatMuscleGroup(muscle)}
               </div>
             ))}
           </div>
@@ -223,7 +223,7 @@ export function ExerciseWizard({
           <h2 className="text-xl font-black">Revisar exercício</h2>
           <div className="grid gap-3 text-sm text-[var(--muted)]">
             <ReviewLine label="Nome" value={values.name || "Não informado"} />
-            <ReviewLine label="Grupo" value={values.primary_muscle || "Não informado"} />
+            <ReviewLine label="Grupo" value={formatMuscleGroup(values.primary_muscle) || "Não informado"} />
             <ReviewLine label="Equipamento" value={values.equipment || "Não informado"} />
             <ReviewLine label="Tipo" value={values.exercise_type} />
             <ReviewLine label="Nível" value={values.level || "Não informado"} />

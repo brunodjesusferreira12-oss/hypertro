@@ -7,7 +7,7 @@ import { deleteExerciseAction } from "@/app/actions";
 import { Button, Card, EmptyState, Input } from "@/components/ui";
 import { exerciseThumbnail } from "@/lib/media";
 import type { Exercise } from "@/lib/types";
-import { muscleGroups } from "@/lib/utils";
+import { formatMuscleGroup, muscleGroups, normalizeText } from "@/lib/utils";
 
 type SourceFilter = "Todos" | "Hypertro" | "Meus";
 
@@ -35,13 +35,14 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
 
   const filtered = useMemo(() => {
     return exercises.filter((exercise) => {
-      const q = query.trim().toLowerCase();
+      const q = normalizeText(query.trim());
       const matchesQuery =
         q.length === 0 ||
-        exercise.name.toLowerCase().includes(q) ||
-        exercise.primary_muscle.toLowerCase().includes(q) ||
-        (exercise.equipment || "").toLowerCase().includes(q);
-      const matchesMuscle = muscle === "Todos" || exercise.primary_muscle === muscle;
+        normalizeText(exercise.name).includes(q) ||
+        normalizeText(exercise.primary_muscle).includes(q) ||
+        normalizeText(formatMuscleGroup(exercise.primary_muscle)).includes(q) ||
+        normalizeText(exercise.equipment || "").includes(q);
+      const matchesMuscle = muscle === "Todos" || normalizeText(exercise.primary_muscle) === normalizeText(muscle);
       const matchesSource =
         source === "Todos" ||
         (source === "Hypertro" && exercise.is_system) ||
@@ -93,7 +94,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
                   : "border-[var(--border)] bg-white/5 text-[var(--muted)]"
               }`}
             >
-              {item}
+              {formatMuscleGroup(item) || item}
             </button>
           ))}
         </div>
@@ -138,7 +139,7 @@ export function ExerciseList({ exercises }: { exercises: Exercise[] }) {
                   <Folder size={28} fill="currentColor" fillOpacity={0.24} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <strong className="block truncate text-xl">{group.name}</strong>
+                  <strong className="block truncate text-xl">{formatMuscleGroup(group.name)}</strong>
                   <span className="text-xs text-[var(--muted)]">
                     {group.exercises.length} exercício(s) • {officialCount} Hypertro
                   </span>

@@ -11,7 +11,7 @@ import { Button, Card, EmptyState, Field, Input, Textarea } from "@/components/u
 import { exerciseThumbnail } from "@/lib/media";
 import { workoutSchema, type WorkoutFormValues, type WorkoutInput } from "@/lib/schemas";
 import type { Exercise, Workout } from "@/lib/types";
-import { cn, weekDays } from "@/lib/utils";
+import { cn, formatMuscleGroup, normalizeText, weekDays } from "@/lib/utils";
 
 type ExerciseGroup = {
   name: string;
@@ -87,12 +87,13 @@ export function WorkoutForm({
         source === "Todos" ||
         (source === "Hypertro" && exercise.is_system) ||
         (source === "Meus" && !exercise.is_system);
-      const q = query.trim().toLowerCase();
+      const q = normalizeText(query.trim());
       const matchesQuery =
         q.length === 0 ||
-        exercise.name.toLowerCase().includes(q) ||
-        exercise.primary_muscle.toLowerCase().includes(q) ||
-        (exercise.equipment || "").toLowerCase().includes(q);
+        normalizeText(exercise.name).includes(q) ||
+        normalizeText(exercise.primary_muscle).includes(q) ||
+        normalizeText(formatMuscleGroup(exercise.primary_muscle)).includes(q) ||
+        normalizeText(exercise.equipment || "").includes(q);
       return matchesSource && matchesQuery;
     });
   }, [exercises, query, source]);
@@ -226,7 +227,7 @@ export function WorkoutForm({
                     <Folder size={24} fill="currentColor" fillOpacity={0.22} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <strong className="block truncate text-lg">{group.name}</strong>
+                    <strong className="block truncate text-lg">{formatMuscleGroup(group.name)}</strong>
                     <span className="text-sm text-[var(--muted)]">
                       {group.exercises.length} exercício(s)
                       {selectedInGroup ? ` • ${selectedInGroup} no treino` : ""}

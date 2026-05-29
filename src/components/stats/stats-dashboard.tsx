@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Res
 import { Activity, CalendarDays, Clock3, Dumbbell, Flame, HeartPulse, Info, Scale, Target, TrendingUp, Weight } from "lucide-react";
 import { Card } from "@/components/ui";
 import type { StatCard, StatsData } from "@/lib/data";
+import { formatMuscleGroup } from "@/lib/utils";
 
 type TabId = "overview" | "workouts" | "exercises" | "body";
 
@@ -307,7 +308,7 @@ function MuscleCard({ data }: { data: StatsData }) {
               <div key={muscle.name} className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex items-center gap-2 text-[var(--muted)]">
                   <span className="size-3 rounded-full" style={{ backgroundColor: muscle.color }} />
-                  {muscle.name}
+                  {formatMuscleGroup(muscle.name)}
                 </span>
                 <strong>{muscle.percent}%</strong>
               </div>

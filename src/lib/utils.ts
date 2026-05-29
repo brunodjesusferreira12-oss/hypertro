@@ -5,8 +5,26 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const weekDays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"];
-export const muscleGroups = ["Peito", "Costas", "Pernas", "Ombros", "Bíceps", "Tríceps", "Abdômen", "Glúteos"];
+export const muscleGroups = ["Peito", "Costas", "Pernas", "Ombros", "Biceps", "Triceps", "Abdomen", "Gluteos"];
+export const muscleGroupLabels: Record<string, string> = {
+  Biceps: "Bíceps",
+  Triceps: "Tríceps",
+  Abdomen: "Abdômen",
+  Gluteos: "Glúteos"
+};
 export const equipmentOptions = ["Barra", "Halteres", "Máquina", "Cabo", "Peso corporal", "Esteira", "Bike", "Elástico"];
+
+export function formatMuscleGroup(value?: string | null) {
+  if (!value) return "";
+  return muscleGroupLabels[value] || value;
+}
+
+export function normalizeText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
 
 export function splitTextList(value?: string | null) {
   if (!value) return [];

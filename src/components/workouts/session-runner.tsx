@@ -20,7 +20,7 @@ import { completeWorkoutSessionAction } from "@/app/actions";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { resolveExerciseMedia } from "@/lib/media";
 import type { Workout } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatMuscleGroup } from "@/lib/utils";
 
 type SetState = {
   workout_exercise_id: string;
@@ -221,7 +221,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
         </div>
         <h2 className="px-1 text-[1.55rem] font-black leading-tight tracking-tight">{current.exercises?.name || "Exercício"}</h2>
         <p className="mt-2 flex items-center gap-2 px-1 text-base text-[var(--muted)]">
-          <Activity size={18} /> {current.exercises?.primary_muscle || "Grupo muscular"}
+          <Activity size={18} /> {formatMuscleGroup(current.exercises?.primary_muscle) || "Grupo muscular"}
         </p>
 
         <div className="mt-4">
