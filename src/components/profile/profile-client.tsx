@@ -321,7 +321,6 @@ export function ProfileClient({
         account={stravaAccount}
         connected={stravaConnected}
         needsWriteScope={stravaNeedsWriteScope}
-        scopes={stravaScopes}
         isPending={isPending}
         onDisconnect={disconnectStrava}
       />
@@ -564,14 +563,12 @@ function StravaConnectionCard({
   account,
   connected,
   needsWriteScope,
-  scopes,
   isPending,
   onDisconnect
 }: {
   account?: ConnectedAccount;
   connected: boolean;
   needsWriteScope: boolean;
-  scopes: string[];
   isPending: boolean;
   onDisconnect: () => void;
 }) {
@@ -599,14 +596,14 @@ function StravaConnectionCard({
         </span>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-[24px] bg-[radial-gradient(circle_at_50%_0%,rgba(252,76,2,0.12),transparent_18rem),linear-gradient(145deg,rgba(20,31,41,0.84),rgba(6,12,16,0.92))] px-4 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:px-8">
+      <div className="mt-5 overflow-hidden rounded-[24px] border border-white/8 bg-[radial-gradient(circle_at_50%_4%,rgba(252,76,2,0.18),transparent_14rem),linear-gradient(145deg,rgba(24,28,34,0.9),rgba(5,12,17,0.94))] px-4 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_18px_44px_rgba(0,0,0,0.22)] sm:px-8">
         <div className="mx-auto grid max-w-[36rem] justify-items-center">
           <StravaLogo />
-          <h3 className="mt-5 text-[2rem] font-black leading-none tracking-tight text-white sm:text-[2.4rem]">STRAVA</h3>
-          <p className="mt-4 max-w-[28rem] text-sm leading-6 text-[var(--muted)] sm:text-base">{description}</p>
+          <h3 className="mt-4 text-[2rem] font-black leading-none tracking-tight text-white sm:text-[2.35rem]">STRAVA</h3>
+          <p className="mt-4 max-w-[27rem] text-sm leading-6 text-[var(--muted)] sm:text-base">{description}</p>
 
           {connected ? (
-            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-[rgba(125,224,71,0.32)] bg-[rgba(125,224,71,0.12)] px-4 py-2 text-sm font-black text-[var(--primary)]">
+            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-[rgba(125,224,71,0.32)] bg-[rgba(125,224,71,0.12)] px-4 py-2 text-sm font-black text-[var(--primary)] shadow-[0_0_24px_rgba(125,224,71,0.12)]">
               <ShieldCheck size={18} /> Strava conectado
             </div>
           ) : (
@@ -619,21 +616,15 @@ function StravaConnectionCard({
             </a>
           )}
 
-          {account ? (
-            <p className="mt-4 text-[11px] leading-5 text-[var(--muted-strong)]">
-              Permissões: {scopes.length > 0 ? scopes.join(", ") : "não informadas"}
-            </p>
-          ) : null}
-
           {needsWriteScope ? (
-            <p className="mt-3 rounded-2xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
+            <p className="mt-4 rounded-2xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
               Permissão activity:write pendente para envio automático de treinos.
             </p>
           ) : null}
 
-          <p className="mt-5 flex items-center justify-center gap-2 text-xs leading-5 text-[var(--muted)]">
-            <ShieldCheck size={15} className="text-[var(--primary)]" />
-            Seus dados estão seguros. Nunca publicamos treinos sem sua permissão.
+          <p className="mt-5 flex max-w-[24rem] items-start justify-center gap-2 text-center text-xs leading-5 text-[var(--muted)]">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[var(--primary)]" />
+            <span>Seus dados estão seguros. Nunca publicamos treinos sem sua permissão.</span>
           </p>
 
           {account ? (
@@ -657,7 +648,7 @@ function StravaLogo() {
     <svg
       viewBox="0 0 96 96"
       aria-hidden="true"
-      className="size-20 drop-shadow-[0_18px_42px_rgba(252,76,2,0.34)]"
+      className="size-20 drop-shadow-[0_18px_42px_rgba(252,76,2,0.38)]"
     >
       <defs>
         <linearGradient id="strava-bg" x1="18" x2="82" y1="14" y2="88" gradientUnits="userSpaceOnUse">
@@ -673,13 +664,8 @@ function StravaLogo() {
       </defs>
       <rect width="96" height="96" rx="23" fill="url(#strava-bg)" />
       <rect width="96" height="96" rx="23" fill="url(#strava-highlight)" />
-      <path
-        fill="#fff"
-        fillRule="evenodd"
-        d="M48 15 75.5 65H59.3L48 43.7 36.7 65H20.5L48 15Zm0 33.4 6 11.2H42l6-11.2Z"
-        clipRule="evenodd"
-      />
-      <path fill="#fff" fillOpacity="0.72" d="M48.5 58.5h29L63 83.5 48.5 58.5Z" />
+      <path fill="#fff" d="M48 17 75 67H59.4L48 45.3 36.6 67H21L48 17Z" />
+      <path fill="#fff" fillOpacity="0.82" d="M57.4 67H75L66.2 82.8 57.4 67Z" />
     </svg>
   );
 }
