@@ -400,7 +400,7 @@ export function ProfileClient({
         <h2 className="mb-4 text-lg font-black">Conta</h2>
         <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, medidas e foto" href="#editar-perfil" />
         <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
-        <InfoRow icon={<Star />} label="Planos" value="Pro" highlight />
+        <InfoRow icon={<Star />} label="Planos" value="Pro" href="/plans" highlight />
         <button onClick={logout} className="flex w-full items-center gap-3 border-t border-white/10 py-3 text-left font-bold text-red-400">
           <LogOut /> Sair da conta
         </button>
