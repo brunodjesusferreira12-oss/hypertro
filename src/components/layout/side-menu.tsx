@@ -41,7 +41,7 @@ const generalItems = [
 const settingsItems = [
   { href: "/profile#configuracoes", label: "Configurações", icon: Settings },
   { href: "/profile#configuracoes", label: "Notificações", icon: Bell },
-  { href: "/profile", label: "Ajuda e suporte", icon: HelpCircle },
+  { href: "/help", label: "Ajuda e suporte", icon: HelpCircle },
   { href: "/profile", label: "Privacidade", icon: ShieldCheck }
 ];
 
