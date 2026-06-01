@@ -346,7 +346,7 @@ function ExerciseMedia({
   if (media?.type === "youtube") {
     return (
       <button type="button" onClick={onPlay} className={`${frameClass} group block text-left`} aria-label={`Reproduzir vídeo de ${exerciseName}`}>
-        <img src={media.thumbnailUrl} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center opacity-88 transition group-hover:scale-105" />
+        <img src={media.thumbnailUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center opacity-88 transition group-hover:scale-105" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
         <span className="absolute left-1/2 top-1/2 grid size-[4.5rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--primary)] bg-[rgba(125,224,71,0.35)] text-white shadow-[0_0_34px_rgba(125,224,71,0.42)] backdrop-blur-sm">
           <Play size={36} fill="currentColor" />
@@ -366,7 +366,7 @@ function ExerciseMedia({
   if (media?.type === "image") {
     return (
       <div className={frameClass}>
-        <img src={media.url} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center" />
+        <img src={media.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
       </div>
     );
   }
@@ -374,7 +374,7 @@ function ExerciseMedia({
   if (media?.type === "external" && media.fallbackImageUrl) {
     return (
       <a href={media.url} target="_blank" rel="noreferrer" className={frameClass}>
-        <img src={media.fallbackImageUrl} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center" />
+        <img src={media.fallbackImageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
         <span className="absolute inset-x-4 bottom-4 rounded-xl bg-black/70 px-3 py-2 text-center text-xs font-black text-white">
           Abrir vídeo
         </span>

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Dumbbell, Heart, ImageIcon, Lightbulb, PlayCircle, Route } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { createExerciseAction, updateExerciseAction } from "@/app/actions";
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { exerciseSchema, type ExerciseInput } from "@/lib/schemas";
@@ -25,9 +25,9 @@ export function ExerciseWizard({
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const {
+    control,
     register,
     handleSubmit,
-    watch,
     formState: { errors }
   } = useForm<ExerciseInput>({
     resolver: zodResolver(exerciseSchema),
@@ -46,8 +46,9 @@ export function ExerciseWizard({
     }
   });
 
-  const values = watch();
-  const selectedType = watch("exercise_type");
+  const watchedValues = useWatch({ control });
+  const values = { ...initialData, ...watchedValues } as ExerciseInput;
+  const selectedType = useWatch({ control, name: "exercise_type" });
   const typeOptions = useMemo(
     () => [
       { value: "strength", label: "Forca", icon: Dumbbell },
@@ -225,7 +226,7 @@ export function ExerciseWizard({
             <ReviewLine label="Nome" value={values.name || "Não informado"} />
             <ReviewLine label="Grupo" value={formatMuscleGroup(values.primary_muscle) || "Não informado"} />
             <ReviewLine label="Equipamento" value={values.equipment || "Não informado"} />
-            <ReviewLine label="Tipo" value={values.exercise_type} />
+            <ReviewLine label="Tipo" value={values.exercise_type || "Não informado"} />
             <ReviewLine label="Nível" value={values.level || "Não informado"} />
           </div>
           {values.image_url ? <img src={values.image_url} alt="" className="h-44 rounded-[20px] object-cover" /> : null}

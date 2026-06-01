@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, CheckCircle2, ChevronDown, ChevronRight, Dumbbell, Folder, Plus, Search } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { createWorkoutAction, updateWorkoutAction } from "@/app/actions";
 import { Button, Card, EmptyState, Field, Input, Textarea } from "@/components/ui";
 import { exerciseThumbnail } from "@/lib/media";
@@ -57,9 +57,9 @@ export function WorkoutForm({
   const selectedExerciseIds = initialData?.workout_exercises?.map((item) => item.exercise_id) || [];
   const firstPrescription = initialData?.workout_exercises?.[0];
   const {
+    control,
     register,
     handleSubmit,
-    watch,
     formState: { errors }
   } = useForm<WorkoutFormValues, unknown, WorkoutInput>({
     resolver: zodResolver(workoutSchema),
@@ -78,8 +78,8 @@ export function WorkoutForm({
     }
   });
 
-  const selectedDays = normalizeSelected(watch("days_of_week")).map(Number);
-  const selectedExercises = normalizeSelected(watch("exercise_ids"));
+  const selectedDays = normalizeSelected(useWatch({ control, name: "days_of_week" })).map(Number);
+  const selectedExercises = normalizeSelected(useWatch({ control, name: "exercise_ids" }));
 
   const filteredExercises = useMemo(() => {
     return exercises.filter((exercise) => {

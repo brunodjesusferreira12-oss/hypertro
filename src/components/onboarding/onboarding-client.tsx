@@ -24,7 +24,7 @@ import {
   UserRound,
   Venus
 } from "lucide-react";
-import { useForm, type UseFormReturn } from "react-hook-form";
+import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { completeOnboardingAction } from "@/app/actions";
 import { Button, Card, Field, Input, Select } from "@/components/ui";
 import { onboardingSchema, type OnboardingFormValues, type OnboardingInput } from "@/lib/schemas";
@@ -133,7 +133,8 @@ export function OnboardingClient({ profile, email }: { profile: Profile; email: 
       goal_deadline_months: profile.goal_deadline_months || 6
     }
   });
-  const values = form.watch();
+  const watchedValues = useWatch({ control: form.control });
+  const values = { ...form.getValues(), ...watchedValues } as OnboardingFormValues;
   const selectedGoal = objectiveOptions.find((option) => option.value === values.primary_goal) || objectiveOptions[0];
   const firstName = useMemo(() => (values.full_name || "Atleta").split(" ")[0], [values.full_name]);
 
@@ -226,7 +227,7 @@ function PersonalStep({
   form: OnboardingForm;
   firstName: string;
 }) {
-  const sex = form.watch("sex");
+  const sex = useWatch({ control: form.control, name: "sex" });
 
   return (
     <>
@@ -351,7 +352,7 @@ function GoalsStep({
   form: OnboardingForm;
   selectedGoal: (typeof objectiveOptions)[number];
 }) {
-  const currentGoal = form.watch("primary_goal");
+  const currentGoal = useWatch({ control: form.control, name: "primary_goal" });
 
   return (
     <>

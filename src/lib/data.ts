@@ -156,6 +156,21 @@ export async function getWorkouts(userId: string): Promise<Workout[]> {
   return workouts;
 }
 
+async function getHomeWorkouts(userId: string): Promise<Workout[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("workouts")
+    .select("id,user_id,name,objective,muscle_groups,estimated_duration_minutes,days_of_week,notes,created_at,updated_at,workout_exercises(id,position)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  return ((data as Workout[] | null) || []).map((workout) => ({
+    ...workout,
+    workout_exercises: [...(workout.workout_exercises || [])].sort((a, b) => a.position - b.position)
+  }));
+}
+
 export async function getWorkoutById(userId: string, id: string): Promise<Workout | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -280,7 +295,7 @@ export async function getRecentSessionSets(userId: string, limit = 500): Promise
 export async function getHomeData(user: User): Promise<HomeData> {
   const [profile, workouts, goals, sessions, sessionSets] = await Promise.all([
     ensureProfile(user),
-    getWorkouts(user.id),
+    getHomeWorkouts(user.id),
     getGoals(user.id),
     getRecentSessions(user.id),
     getRecentSessionSets(user.id, 250)

@@ -113,7 +113,7 @@ export default async function HomePage() {
         <img
           src={demoImages.chest}
           alt=""
-          loading="eager"
+          loading="lazy"
           decoding="async"
           className="absolute bottom-0 right-0 h-full w-[58%] object-cover opacity-70 mix-blend-screen"
         />
