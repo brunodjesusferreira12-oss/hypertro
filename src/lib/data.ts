@@ -22,7 +22,6 @@ export type HomeData = {
   goals: Goal[];
   sessions: WorkoutSession[];
   sessionSets: WorkoutSessionSet[];
-  exercises: Exercise[];
 };
 
 export type StatCard = {
@@ -279,13 +278,12 @@ export async function getRecentSessionSets(userId: string, limit = 500): Promise
 }
 
 export async function getHomeData(user: User): Promise<HomeData> {
-  const [profile, workouts, goals, sessions, sessionSets, exercises] = await Promise.all([
+  const [profile, workouts, goals, sessions, sessionSets] = await Promise.all([
     ensureProfile(user),
     getWorkouts(user.id),
     getGoals(user.id),
     getRecentSessions(user.id),
-    getRecentSessionSets(user.id),
-    getExercises(user.id)
+    getRecentSessionSets(user.id, 250)
   ]);
 
   return {
@@ -295,8 +293,7 @@ export async function getHomeData(user: User): Promise<HomeData> {
     hasRealWorkout: workouts.length > 0,
     goals,
     sessions,
-    sessionSets,
-    exercises
+    sessionSets
   };
 }
 

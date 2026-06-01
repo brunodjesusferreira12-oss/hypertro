@@ -4,16 +4,18 @@ import { CalendarDays, ChevronRight, Clock3, Dumbbell, Flame, Play, Target, Tren
 import { NotificationButton } from "@/components/layout/notification-button";
 import { SideMenu } from "@/components/layout/side-menu";
 import { Card, Metric, SectionTitle } from "@/components/ui";
-import { demoImages, getAuthenticatedUser, getHomeData } from "@/lib/data";
+import { demoImages, getAuthenticatedUser, getHomeData, getUserSettings } from "@/lib/data";
 import { estimateKcal, getGoalProgress, weekDays } from "@/lib/utils";
 
 function localDayKey(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Fortaleza",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  }).format(date);
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function getCurrentStreak(sessions: { started_at: string }[]) {
@@ -29,14 +31,23 @@ function getCurrentStreak(sessions: { started_at: string }[]) {
   return streak;
 }
 
+function startOfLocalWeek(date: Date, weekStartsOn: number) {
+  const localDate = new Date(`${localDayKey(date)}T00:00:00`);
+  const day = localDate.getDay();
+  const diff = (day - weekStartsOn + 7) % 7;
+  localDate.setDate(localDate.getDate() - diff);
+  return localDayKey(localDate);
+}
+
 export default async function HomePage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
 
-  const data = await getHomeData(user);
+  const [data, settings] = await Promise.all([getHomeData(user), getUserSettings(user.id)]);
   const firstName = data.profile.full_name?.split(" ")[0] || "Atleta";
   const today = new Date();
   const todayKey = localDayKey(today);
+  const weekStartKey = startOfLocalWeek(today, settings.week_starts_on);
   const todaySessions = data.sessions.filter((session) => localDayKey(new Date(session.started_at)) === todayKey);
   const todaySessionIds = new Set(todaySessions.map((session) => session.id));
   const todaySets = data.sessionSets.filter((set) => todaySessionIds.has(set.session_id));
@@ -46,21 +57,16 @@ export default async function HomePage() {
   const exercisesDone = new Set(todaySets.map((set) => set.exercise_id)).size;
   const completedGoals = data.goals.filter((goal) => goal.status === "completed").length;
   const totalGoals = data.goals.length;
+  const weeklyTarget = 6;
   const weeklyDone = data.sessions.filter((session) => {
-    const started = new Date(session.started_at);
-    const diff = today.getTime() - started.getTime();
-    return diff <= 7 * 24 * 60 * 60 * 1000;
+    const sessionKey = localDayKey(new Date(session.started_at));
+    return sessionKey >= weekStartKey && sessionKey <= todayKey;
   }).length;
   const streak = getCurrentStreak(data.sessions);
   const mainGoal = data.goals[0];
   const goalProgress = mainGoal ? getGoalProgress(mainGoal.start_value, mainGoal.current_value, mainGoal.target_value) : 0;
 
-  const nextWorkouts = data.workouts.slice(1, 4);
-  const fallbackNext = [
-    { name: "Costas e Bíceps", day: "Amanhã", minutes: 60, image: demoImages.back },
-    { name: "Pernas", day: "Sexta-feira", minutes: 55, image: demoImages.legs },
-    { name: "Ombros e Abdômen", day: "Sábado", minutes: 45, image: demoImages.shoulders }
-  ];
+  const nextWorkouts = data.workouts.slice(data.hasRealWorkout ? 1 : 0, data.hasRealWorkout ? 4 : 3);
 
   return (
     <div className="grid gap-4">
@@ -116,9 +122,9 @@ export default async function HomePage() {
           <h2 className="text-[1.45rem] font-black leading-tight tracking-tight">{data.displayWorkout.name}</h2>
           <p className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--muted)]">
             <Clock3 size={16} className="text-[var(--primary)]" />
-            {data.displayWorkout.estimated_duration_minutes || 50} min
+            {data.displayWorkout.estimated_duration_minutes || 0} min
             <span>|</span>
-            {data.displayWorkout.workout_exercises?.length || 8} exercícios
+            {data.displayWorkout.workout_exercises?.length || 0} exercícios
           </p>
           <Link
             href={data.hasRealWorkout ? `/workouts/${data.displayWorkout.id}/session` : "/workouts/new"}
@@ -148,11 +154,11 @@ export default async function HomePage() {
               Treinos nesta semana
             </div>
             <p className="text-2xl font-black">
-              <span className="text-[var(--primary)]">{weeklyDone}</span>/6
+              <span className="text-[var(--primary)]">{weeklyDone}</span>/{weeklyTarget}
             </p>
             <p className="text-xs text-[var(--muted)]">Treinos concluídos</p>
             <div className="mt-3 h-1.5 rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.min((weeklyDone / 6) * 100, 100)}%` }} />
+              <div className="h-full rounded-full bg-[var(--primary)]" style={{ width: `${Math.min((weeklyDone / weeklyTarget) * 100, 100)}%` }} />
             </div>
           </Card>
           <Card className="rounded-[20px] p-3.5">
@@ -163,7 +169,7 @@ export default async function HomePage() {
             <p className="text-2xl font-black text-[var(--warning)]">{streak}</p>
             <p className="text-xs text-white">dias consecutivos</p>
             <div className="mt-3 h-1.5 rounded-full bg-white/10">
-              <div className="h-full w-[86%] rounded-full bg-[var(--warning)]" />
+              <div className="h-full rounded-full bg-[var(--warning)]" style={{ width: `${Math.min((streak / 7) * 100, 100)}%` }} />
             </div>
           </Card>
         </div>
@@ -178,40 +184,49 @@ export default async function HomePage() {
             </Link>
           }
         />
-        <div className="grid gap-2.5">
-          {(nextWorkouts.length ? nextWorkouts : fallbackNext).map((workout, index) => {
-            const isReal = "id" in workout;
-            return (
-              <Link
-                key={isReal ? workout.id : workout.name}
-                href={isReal ? `/workouts/${workout.id}/session` : "/workouts/new"}
-                className="glass-card flex items-center gap-3 rounded-[20px] p-2.5"
-              >
-                <img
-                  src={isReal ? [demoImages.back, demoImages.legs, demoImages.shoulders][index % 3] : workout.image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="size-16 rounded-xl object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-base font-black">{workout.name}</h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                    <CalendarDays size={14} className="text-[var(--primary)]" />
-                    {isReal ? weekDays[workout.days_of_week[0] || 1] : workout.day}
-                  </p>
-                </div>
-                <div className="hidden items-center gap-2 text-sm text-[var(--muted)] sm:flex">
-                  <Clock3 size={16} />
-                  {isReal ? workout.estimated_duration_minutes : workout.minutes} min
-                </div>
-                <span className="grid size-8 place-items-center rounded-full border border-white/10">
-                  <ChevronRight size={18} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {nextWorkouts.length ? (
+          <div className="grid gap-2.5">
+            {nextWorkouts.map((workout, index) => {
+              return (
+                <Link
+                  key={workout.id}
+                  href={`/workouts/${workout.id}/session`}
+                  className="glass-card flex items-center gap-3 rounded-[20px] p-2.5"
+                >
+                  <img
+                    src={[demoImages.back, demoImages.legs, demoImages.shoulders][index % 3]}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="size-16 rounded-xl object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-base font-black">{workout.name}</h3>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                      <CalendarDays size={14} className="text-[var(--primary)]" />
+                      {weekDays[workout.days_of_week[0] || 1]}
+                    </p>
+                  </div>
+                  <div className="hidden items-center gap-2 text-sm text-[var(--muted)] sm:flex">
+                    <Clock3 size={16} />
+                    {workout.estimated_duration_minutes || 0} min
+                  </div>
+                  <span className="grid size-8 place-items-center rounded-full border border-white/10">
+                    <ChevronRight size={18} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="rounded-[20px] p-4">
+            <h3 className="text-base font-black">Nenhum próximo treino</h3>
+            <p className="mt-1 text-sm leading-6 text-[var(--muted)]">Crie sua primeira rotina para ver os próximos treinos aqui.</p>
+            <Link href="/workouts/new" className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[var(--primary)] px-4 text-sm font-black text-black">
+              Criar treino
+            </Link>
+          </Card>
+        )}
       </section>
 
       {mainGoal ? (

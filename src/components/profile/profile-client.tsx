@@ -77,14 +77,14 @@ export function ProfileClient({
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const [activePanel, setActivePanel] = useState<"editar-perfil" | "medidas" | "configuracoes" | null>(null);
   const [isPending, startTransition] = useTransition();
-  const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0) || 38 * 3600 + 45 * 60;
-  const workoutsDone = sessions.length || 58;
-  const streak = sessions.length ? Math.min(sessions.length, 45) : 45;
+  const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
+  const workoutsDone = sessions.length;
+  const streak = getProfileStreak(sessions);
   const weightEvolution = ((profile.current_weight_kg || 0) - (profile.initial_weight_kg || 0)).toFixed(1);
   const bmi =
     profile.height_cm && profile.current_weight_kg
       ? (profile.current_weight_kg / Math.pow(profile.height_cm / 100, 2)).toFixed(1)
-      : "24.7";
+      : null;
   const mainGoal = goals[0]?.title || profile.main_goal || "Ganhar massa muscular";
   const stravaAccount = connectedAccounts.find((account) => account.provider === "strava");
   const stravaScopes = normalizeStravaScopes(stravaAccount?.scopes);
@@ -316,12 +316,12 @@ export function ProfileClient({
         <InfoRow icon={<CalendarDays />} label="Nascimento" value={profile.birth_date ? formatDate(profile.birth_date) : "Não informado"} />
         <InfoRow icon={<UserRound />} label="Sexo" value={formatSex(profile.sex)} />
         <InfoRow icon={<Activity />} label="Nível de atividade" value={formatActivityLevel(profile.activity_level)} />
-        <InfoRow icon={<Weight />} label="Peso atual" value={`${profile.current_weight_kg || 78.3} kg`} />
-        <InfoRow icon={<Ruler />} label="Altura" value={`${((profile.height_cm || 178) / 100).toFixed(2).replace(".", ",")} m`} />
-        <InfoRow icon={<Weight />} label="Índice de massa corporal (IMC)" value={`${bmi} (Normal)`} highlight />
+        <InfoRow icon={<Weight />} label="Peso atual" value={profile.current_weight_kg ? `${profile.current_weight_kg} kg` : "Não informado"} />
+        <InfoRow icon={<Ruler />} label="Altura" value={profile.height_cm ? `${(profile.height_cm / 100).toFixed(2).replace(".", ",")} m` : "Não informado"} />
+        <InfoRow icon={<Weight />} label="Índice de massa corporal (IMC)" value={bmi ? `${bmi} (Normal)` : "Não informado"} highlight={Boolean(bmi)} />
         <InfoRow icon={<Target />} label="Meta atual" value={mainGoal} />
-        <InfoRow icon={<Weight />} label="Peso inicial" value={`${profile.initial_weight_kg || 82.5} kg`} />
-        <InfoRow icon={<Target />} label="Peso desejado" value={`${profile.desired_weight_kg || 75} kg`} />
+        <InfoRow icon={<Weight />} label="Peso inicial" value={profile.initial_weight_kg ? `${profile.initial_weight_kg} kg` : "Não informado"} />
+        <InfoRow icon={<Target />} label="Peso desejado" value={profile.desired_weight_kg ? `${profile.desired_weight_kg} kg` : "Não informado"} />
       </Card>
 
       <Card>
@@ -339,77 +339,6 @@ export function ProfileClient({
         isPending={isPending}
         onDisconnect={disconnectStrava}
       />
-
-      <Card className="hidden">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-black">Conexões</h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">Sincronize cardio e atividades externas.</p>
-          </div>
-          <span className="rounded-full border border-[rgba(125,224,71,0.28)] bg-[rgba(125,224,71,0.12)] px-3 py-1 text-[11px] font-black text-[var(--primary)]">
-            Beta
-          </span>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-black/15 p-3">
-          <div className="flex items-start gap-3">
-            <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#fc4c02]/15 text-[#fc4c02]">
-              <Activity size={24} strokeWidth={2.8} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-black">Strava</h3>
-                <span className={stravaAccount ? "text-xs font-black text-[var(--primary)]" : "text-xs font-bold text-[var(--muted)]"}>
-                  {stravaNeedsWriteScope ? "Atualizar permissão" : stravaAccount ? "Conectado" : "Desconectado"}
-                </span>
-              </div>
-              <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
-                {stravaAccount
-                  ? `Conta vinculada${stravaAccount.display_name ? `: ${stravaAccount.display_name}` : ""}.`
-                  : "Conecte para preparar importação de corrida, bike e cardio nas estatísticas."}
-              </p>
-              {stravaAccount ? (
-                <p className="mt-1 text-[11px] leading-5 text-[var(--muted-strong)]">
-                  Permissões: {stravaScopes.length > 0 ? stravaScopes.join(", ") : "não informadas"}
-                </p>
-              ) : null}
-              {stravaNeedsWriteScope ? (
-                <p className="mt-2 rounded-xl border border-[#fc4c02]/30 bg-[#fc4c02]/10 px-3 py-2 text-xs font-bold text-[#ffb199]">
-                  Permissão activity:write pendente. Atualize para enviar treinos automaticamente.
-                </p>
-              ) : null}
-              <div className="mt-3 flex gap-2">
-                {stravaAccount ? (
-                  <>
-                    {stravaNeedsWriteScope ? (
-                      <a
-                        href="/api/strava/connect?force=true"
-                        className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
-                      >
-                        <Link2 size={16} /> Atualizar permissão
-                      </a>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={disconnectStrava}
-                      disabled={isPending}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-black text-white transition hover:bg-white/10 disabled:opacity-60"
-                    >
-                      <Unlink size={16} /> Desconectar
-                    </button>
-                  </>
-                ) : (
-                  <a
-                    href="/api/strava/connect"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#fc4c02] px-3 text-xs font-black text-white shadow-[0_0_22px_rgba(252,76,2,0.22)]"
-                  >
-                    <Link2 size={16} /> Conectar Strava
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
 
       <Card>
         <h2 className="mb-4 text-lg font-black">Conta</h2>
@@ -775,6 +704,30 @@ function ProfileMetric({ icon, value, label }: { icon: React.ReactNode; value: s
       <span className="text-xs text-[var(--muted)]">{label}</span>
     </div>
   );
+}
+
+function profileDayKey(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Fortaleza",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getProfileStreak(sessions: WorkoutSession[]) {
+  const trainedDays = new Set(sessions.map((session) => profileDayKey(new Date(session.started_at))));
+  let streak = 0;
+  const cursor = new Date();
+
+  while (trainedDays.has(profileDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
 }
 
 function getStravaStatusMessage(status: string | null) {
