@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -75,6 +75,7 @@ export function ProfileClient({
   const [message, setMessage] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState(profile.avatar_url || fallbackAvatarUrl);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const [activePanel, setActivePanel] = useState<"editar-perfil" | "medidas" | "configuracoes" | null>(null);
   const [isPending, startTransition] = useTransition();
   const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0) || 38 * 3600 + 45 * 60;
   const workoutsDone = sessions.length || 58;
@@ -90,6 +91,7 @@ export function ProfileClient({
   const stravaNeedsWriteScope = Boolean(stravaAccount && !stravaScopes.includes(STRAVA_WRITE_SCOPE));
   const stravaConnected = Boolean(stravaAccount && !stravaNeedsWriteScope);
   const stravaMessage = getStravaStatusMessage(searchParams.get("strava"));
+  const latestMeasurement = measurements[0];
 
   const profileForm = useForm<ProfileFormValues, unknown, ProfileInput>({
     resolver: zodResolver(profileSchema),
@@ -130,6 +132,19 @@ export function ProfileClient({
       notes: ""
     }
   });
+
+  useEffect(() => {
+    function syncPanelWithHash() {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "editar-perfil" || hash === "medidas" || hash === "configuracoes") {
+        setActivePanel(hash);
+      }
+    }
+
+    syncPanelWithHash();
+    window.addEventListener("hashchange", syncPanelWithHash);
+    return () => window.removeEventListener("hashchange", syncPanelWithHash);
+  }, []);
 
   function submitProfile(values: ProfileInput) {
     startTransition(async () => {
@@ -412,9 +427,18 @@ export function ProfileClient({
         </p>
       ) : null}
 
-      <Card id="editar-perfil" className="grid scroll-mt-24 gap-3">
-        <h2 className="text-lg font-black">Editar perfil</h2>
-        <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-3">
+      <div className="grid gap-3">
+        <ProfileActionCard
+          id="editar-perfil"
+          icon={<UserRound size={24} />}
+          title="Editar perfil"
+          description="Atualize seus dados pessoais."
+          summaryLabel="Nome"
+          summaryValue={profile.full_name || "Não informado"}
+          open={activePanel === "editar-perfil"}
+          onToggle={() => setActivePanel(activePanel === "editar-perfil" ? null : "editar-perfil")}
+        >
+          <form onSubmit={profileForm.handleSubmit(submitProfile)} className="grid gap-3">
           <Field label="Nome" error={profileForm.formState.errors.full_name?.message}>
             <Input {...profileForm.register("full_name")} />
           </Field>
@@ -469,12 +493,24 @@ export function ProfileClient({
             </Field>
           </div>
           <Button disabled={isPending}>Salvar perfil</Button>
-        </form>
-      </Card>
+          </form>
+        </ProfileActionCard>
 
-      <Card id="medidas" className="grid gap-3">
-        <h2 className="text-lg font-black">Novo registro corporal</h2>
-        <form onSubmit={measurementForm.handleSubmit(submitMeasurement)} className="grid gap-3">
+        <ProfileActionCard
+          id="medidas"
+          icon={<Ruler size={24} />}
+          title="Novo registro corporal"
+          description="Adicione ou atualize suas medidas."
+          summaryLabel="Peso"
+          summaryValue={
+            latestMeasurement?.weight_kg
+              ? `${latestMeasurement.weight_kg} kg • ${formatDate(latestMeasurement.measured_at)}`
+              : `${profile.current_weight_kg || 78} kg • pronto para atualizar`
+          }
+          open={activePanel === "medidas"}
+          onToggle={() => setActivePanel(activePanel === "medidas" ? null : "medidas")}
+        >
+          <form onSubmit={measurementForm.handleSubmit(submitMeasurement)} className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Data">
               <Input type="date" {...measurementForm.register("measured_at")} />
@@ -511,12 +547,20 @@ export function ProfileClient({
             </Field>
           </div>
           <Button disabled={isPending}>Salvar medida</Button>
-        </form>
-      </Card>
+          </form>
+        </ProfileActionCard>
 
-      <Card id="configuracoes" className="grid scroll-mt-24 gap-3">
-        <h2 className="text-lg font-black">Configurações</h2>
-        <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-3">
+        <ProfileActionCard
+          id="configuracoes"
+          icon={<Moon size={24} />}
+          title="Configurações"
+          description="Personalize sua experiência no app."
+          summaryLabel="Tema"
+          summaryValue={`${formatTheme(settings.theme)} • Semana inicia: ${settings.week_starts_on === 1 ? "Segunda" : "Domingo"}`}
+          open={activePanel === "configuracoes"}
+          onToggle={() => setActivePanel(activePanel === "configuracoes" ? null : "configuracoes")}
+        >
+          <form onSubmit={settingsForm.handleSubmit(submitSettings)} className="grid gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Peso">
               <Select {...settingsForm.register("weight_unit")}>
@@ -553,9 +597,58 @@ export function ProfileClient({
             Notificações ativas
           </label>
           <Button disabled={isPending}>Salvar preferências</Button>
-        </form>
-      </Card>
+          </form>
+        </ProfileActionCard>
+      </div>
     </div>
+  );
+}
+
+function ProfileActionCard({
+  id,
+  icon,
+  title,
+  description,
+  summaryLabel,
+  summaryValue,
+  open,
+  onToggle,
+  children
+}: {
+  id: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  summaryLabel: string;
+  summaryValue: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card id={id} className="scroll-mt-24 p-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-white/[0.025]"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[rgba(125,224,71,0.12)] text-[var(--primary)]">
+          {icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong className="block text-base font-black">{title}</strong>
+          <span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{description}</span>
+        </span>
+        <ChevronRight className={open ? "rotate-90 text-[var(--primary)] transition" : "text-[var(--primary)] transition"} size={22} />
+      </button>
+
+      <div className="mx-4 mb-4 rounded-2xl border border-white/8 bg-white/[0.035] px-4 py-3">
+        <p className="text-xs text-[var(--muted)]">{summaryLabel}</p>
+        <p className="mt-1 text-sm font-semibold text-white">{summaryValue}</p>
+      </div>
+
+      {open ? <div className="border-t border-white/8 px-4 py-4">{children}</div> : null}
+    </Card>
   );
 }
 
