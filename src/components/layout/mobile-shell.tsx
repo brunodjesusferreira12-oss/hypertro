@@ -93,7 +93,8 @@ function NavLink({
   item: (typeof navItems)[number];
   pathname: string;
 }) {
-  const active = pathname.startsWith(item.href);
+  const profileRoutes = ["/profile", "/personal-trainer", "/plans", "/help", "/privacy"];
+  const active = pathname.startsWith(item.href) || (item.href === "/profile" && profileRoutes.some((route) => pathname.startsWith(route)));
   return (
     <Link
       href={item.href}
