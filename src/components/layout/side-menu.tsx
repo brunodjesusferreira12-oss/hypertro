@@ -42,7 +42,7 @@ const settingsItems = [
   { href: "/profile#configuracoes", label: "Configurações", icon: Settings },
   { href: "/profile#configuracoes", label: "Notificações", icon: Bell },
   { href: "/help", label: "Ajuda e suporte", icon: HelpCircle },
-  { href: "/profile", label: "Privacidade", icon: ShieldCheck }
+  { href: "/privacy", label: "Privacidade", icon: ShieldCheck }
 ];
 
 export function SideMenu({
