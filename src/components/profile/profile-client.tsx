@@ -75,7 +75,9 @@ export function ProfileClient({
   const [message, setMessage] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState(profile.avatar_url || fallbackAvatarUrl);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
-  const [activePanel, setActivePanel] = useState<"editar-perfil" | "medidas" | "configuracoes" | null>(null);
+  const [activePanel, setActivePanel] = useState<"personal-trainer" | "editar-perfil" | "medidas" | "configuracoes" | null>(null);
+  const [trainerInvite, setTrainerInvite] = useState("");
+  const [trainerInviteSent, setTrainerInviteSent] = useState(false);
   const [isPending, startTransition] = useTransition();
   const totalSeconds = sessions.reduce((sum, session) => sum + (session.duration_seconds || 0), 0);
   const workoutsDone = sessions.length;
@@ -136,7 +138,7 @@ export function ProfileClient({
   useEffect(() => {
     function syncPanelWithHash() {
       const hash = window.location.hash.replace("#", "");
-      if (hash === "editar-perfil" || hash === "medidas" || hash === "configuracoes") {
+      if (hash === "personal-trainer" || hash === "editar-perfil" || hash === "medidas" || hash === "configuracoes") {
         setActivePanel(hash);
       }
     }
@@ -252,6 +254,19 @@ export function ProfileClient({
     router.refresh();
   }
 
+  function submitTrainerInvite(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const invite = trainerInvite.trim();
+
+    if (!invite) {
+      setMessage("Informe o e-mail ou código do personal trainer.");
+      return;
+    }
+
+    setTrainerInviteSent(true);
+    setMessage(`Convite preparado para ${invite}. A conexão com personal trainer será ativada na próxima etapa.`);
+  }
+
   return (
     <div className="grid gap-3">
       <header className="flex items-start justify-between gap-3">
@@ -343,6 +358,7 @@ export function ProfileClient({
       <Card>
         <h2 className="mb-4 text-lg font-black">Conta</h2>
         <InfoRow icon={<UserRound />} label="Editar perfil" value="Nome, medidas e foto" href="#editar-perfil" />
+        <InfoRow icon={<UserRound />} label="Personal trainer" value="Novo" href="#personal-trainer" highlight />
         <InfoRow icon={<ShieldCheck />} label="Segurança" value="Senha e autenticação" />
         <InfoRow icon={<Star />} label="Planos" value="Pro" href="/plans" highlight />
         <button onClick={logout} className="flex w-full items-center gap-3 border-t border-white/10 py-3 text-left font-bold text-red-400">
@@ -357,6 +373,15 @@ export function ProfileClient({
       ) : null}
 
       <div className="grid gap-3">
+        <PersonalTrainerCard
+          open={activePanel === "personal-trainer"}
+          inviteValue={trainerInvite}
+          inviteSent={trainerInviteSent}
+          onToggle={() => setActivePanel(activePanel === "personal-trainer" ? null : "personal-trainer")}
+          onInviteChange={setTrainerInvite}
+          onInviteSubmit={submitTrainerInvite}
+        />
+
         <ProfileActionCard
           id="editar-perfil"
           icon={<UserRound size={24} />}
@@ -530,6 +555,78 @@ export function ProfileClient({
         </ProfileActionCard>
       </div>
     </div>
+  );
+}
+
+function PersonalTrainerCard({
+  open,
+  inviteValue,
+  inviteSent,
+  onToggle,
+  onInviteChange,
+  onInviteSubmit
+}: {
+  open: boolean;
+  inviteValue: string;
+  inviteSent: boolean;
+  onToggle: () => void;
+  onInviteChange: (value: string) => void;
+  onInviteSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <Card id="personal-trainer" className="scroll-mt-24 border-[rgba(125,224,71,0.55)] p-0 shadow-[0_0_28px_rgba(125,224,71,0.08)]">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-start gap-3 px-4 pb-3 pt-4 text-left transition hover:bg-white/[0.025]"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[rgba(125,224,71,0.12)] text-[var(--primary)]">
+          <UserRound size={24} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <strong className="block text-base font-black">Personal trainer</strong>
+            <span className="rounded-full bg-[rgba(125,224,71,0.18)] px-2.5 py-1 text-[10px] font-black text-[var(--primary)]">
+              Novo
+            </span>
+          </span>
+          <span className="mt-1 block text-xs leading-5 text-[var(--muted)]">Convide seu personal trainer para te acompanhar.</span>
+        </span>
+      </button>
+
+      <div className="mx-4 mb-4 rounded-2xl border border-white/8 bg-white/[0.035] px-4 py-3">
+        <p className="text-xs text-[var(--muted)]">
+          {inviteSent ? "Convite em análise. A conexão aparecerá aqui quando for aceita." : "Nenhum personal trainer conectado"}
+        </p>
+        <button
+          type="button"
+          onClick={onToggle}
+          className="mt-2 flex w-full items-center justify-between gap-3 text-left text-sm font-black text-[var(--primary)]"
+        >
+          <span>{inviteSent ? "Ver convite enviado" : "Convidar personal trainer"}</span>
+          <ChevronRight className={open ? "rotate-90 transition" : "transition"} size={18} />
+        </button>
+      </div>
+
+      {open ? (
+        <form onSubmit={onInviteSubmit} className="grid gap-3 border-t border-white/8 px-4 py-4">
+          <Field label="E-mail ou código do personal">
+            <Input
+              value={inviteValue}
+              onChange={(event) => onInviteChange(event.target.value)}
+              placeholder="personal@email.com"
+              autoComplete="email"
+            />
+          </Field>
+          <p className="text-xs leading-5 text-[var(--muted)]">
+            O personal receberá um convite para acompanhar seus treinos, progresso e registros corporais autorizados.
+          </p>
+          <Button type="submit" className="w-full">
+            Enviar convite
+          </Button>
+        </form>
+      ) : null}
+    </Card>
   );
 }
 
