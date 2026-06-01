@@ -646,26 +646,30 @@ function StravaConnectionCard({
 function StravaLogo() {
   return (
     <svg
-      viewBox="0 0 96 96"
+      viewBox="0 0 120 120"
       aria-hidden="true"
       className="size-20 drop-shadow-[0_18px_42px_rgba(252,76,2,0.38)]"
     >
       <defs>
-        <linearGradient id="strava-bg" x1="18" x2="82" y1="14" y2="88" gradientUnits="userSpaceOnUse">
+        <linearGradient id="strava-bg" x1="20" x2="100" y1="10" y2="110" gradientUnits="userSpaceOnUse">
           <stop stopColor="#ff6a00" />
-          <stop offset="0.48" stopColor="#fc4c02" />
+          <stop offset="0.52" stopColor="#fc4c02" />
           <stop offset="1" stopColor="#f43b00" />
         </linearGradient>
-        <radialGradient id="strava-highlight" cx="28" cy="18" r="70" gradientUnits="userSpaceOnUse">
+        <radialGradient id="strava-highlight" cx="34" cy="22" r="82" gradientUnits="userSpaceOnUse">
           <stop stopColor="#ff8a1f" stopOpacity="0.9" />
           <stop offset="0.58" stopColor="#ff5a00" stopOpacity="0.16" />
           <stop offset="1" stopColor="#ff5a00" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="strava-lower" x1="62" x2="92" y1="64" y2="104" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ffc29f" />
+          <stop offset="1" stopColor="#ff8a55" />
+        </linearGradient>
       </defs>
-      <rect width="96" height="96" rx="23" fill="url(#strava-bg)" />
-      <rect width="96" height="96" rx="23" fill="url(#strava-highlight)" />
-      <path fill="#fff" d="M48 17 75 67H59.4L48 45.3 36.6 67H21L48 17Z" />
-      <path fill="#fff" fillOpacity="0.82" d="M57.4 67H75L66.2 82.8 57.4 67Z" />
+      <rect width="120" height="120" rx="30" fill="url(#strava-bg)" />
+      <rect width="120" height="120" rx="30" fill="url(#strava-highlight)" />
+      <path fill="#fff" d="M60 18 94 82H74.2L60 54.6 45.8 82H26L60 18Z" />
+      <path fill="url(#strava-lower)" d="M70.6 82H94L82.3 104.6 70.6 82Z" />
     </svg>
   );
 }
