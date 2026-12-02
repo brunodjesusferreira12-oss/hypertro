@@ -1,5 +1,5 @@
 // Dedicated Apps Script deployment. Do not replace the existing wearable receiver.
-// Set Script Properties HYPERTRO_FOLDER_ID, HYPERTRO_TOKEN, WORKER_URL, WORKER_SECRET.
+// Set Script Properties HYPERTRO_FOLDER_ID, HYPERTRO_TOKEN, HYPERTRO_ENVIRONMENT, WORKER_URL, WORKER_SECRET.
 function json_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function equal_(a,b){
   if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;
@@ -19,6 +19,19 @@ function doPost(e){
     if(typeof raw!=="string"||raw.length>1000000)return json_({ok:false,code:"invalid_payload"});
     var req=JSON.parse(raw),data=req&&req.data;
     if(!req||!equal_(req.token,secret))return json_({ok:false,code:"unauthorized"});
+    // A missing environment is accepted only for the existing staging receiver.
+    // Production fails closed on preview/local sends and explicit test data.
+    var environment=props.getProperty("HYPERTRO_ENVIRONMENT")||"staging";
+    if(environment!=="production"&&environment!=="staging")return json_({ok:false,code:"unconfigured"});
+    if((environment==="production"&&req.environment!=="production")||
+      (environment==="staging"&&req.environment!==undefined&&req.environment!=="staging"))
+      return json_({ok:false,code:"environment_mismatch"});
+    if(req.action==="verify"){
+      // Authenticated, read-only receiver check; never returns folder ID or token.
+      DriveApp.getFolderById(folderId).getName();
+      return json_({ok:true,service:"Hypertro Training Export",environment:environment,verified:true});
+    }
+    if(environment==="production"&&(data&&data.test===true))return json_({ok:false,code:"invalid_payload"});
     if(!data||data.source!=="hypertro"||data.schema_version!=="1.0"||data.status!=="completed"||
       typeof data.session_id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.session_id)||
       !Number.isInteger(data.revision)||data.revision<1||!Array.isArray(data.exercises)||data.exercises.length<1||
@@ -57,4 +70,45 @@ function doGet() {
       status: "online"
     }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Run in the new Apps Script project editor after deployment. No test workout
+// is written to the real folder. Follow only Google's ContentService GET redirect.
+function verificarReceptorHypertro(){
+  var props=PropertiesService.getScriptProperties(),token=props.getProperty("HYPERTRO_TOKEN");
+  var environment=props.getProperty("HYPERTRO_ENVIRONMENT")||"staging";
+  var url=ScriptApp.getService().getUrl();
+  if(!token||token.length<32||!url||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url))throw Error("receiver_unconfigured");
+  function send(chave,mode){
+    var res=UrlFetchApp.fetch(url,{method:"post",contentType:"application/json",
+      payload:JSON.stringify({token:chave,environment:mode,action:"verify"}),
+      followRedirects:false,muteHttpExceptions:true});
+    if(res.getResponseCode()===302||res.getResponseCode()===303){
+      var headers=res.getAllHeaders(),location=headers.Location||headers.location;
+      if(typeof location!=="string"||!/^https:\/\/script\.googleusercontent\.com\/macros\/echo\?/.test(location))throw Error("invalid_redirect");
+      res=UrlFetchApp.fetch(location,{method:"get",followRedirects:false,muteHttpExceptions:true});
+    }
+    if(res.getResponseCode()!==200)throw Error("receiver_unavailable");
+    return JSON.parse(res.getContentText());
+  }
+  var denied=send(token+"-invalid",environment);
+  if(denied.ok!==false||denied.code!=="unauthorized")throw Error("authentication_failed");
+  var other=send(token,environment==="production"?"staging":"production");
+  if(other.ok!==false||other.code!=="environment_mismatch")throw Error("environment_isolation_failed");
+  var ack=send(token,environment);
+  if(ack.ok!==true||ack.verified!==true||ack.environment!==environment)throw Error("verification_failed");
+  console.log("Autenticação: APROVADA");
+  console.log("Isolamento de ambiente: APROVADO");
+  console.log("Acesso ao destino: APROVADO");
+  console.log("RECEPTOR HOMOLOGADO SEM GRAVAR TREINO FICTÍCIO");
+}
+
+// Execute only after configuring the corresponding worker URL and secret.
+// Check worker first; never install a timer that is known to be misconfigured.
+function instalarSincronizadorHypertro(){
+  runHypertroExportWorker();
+  var triggers=ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()==="runHypertroExportWorker";});
+  if(triggers.length===0)ScriptApp.newTrigger("runHypertroExportWorker").timeBased().everyMinutes(10).create();
+  else if(triggers.length>1)throw Error("duplicate_worker_triggers");
+  console.log("Sincronizador verificado e agendado.");
 }

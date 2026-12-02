@@ -32,5 +32,6 @@ export function getTrainingExportConfig() {
   const owner=getTrainingExportPilot();
   const url=getDestinationUrl();
   if(!owner||!url) return null;
-  return {owner,secret:process.env.TRAINING_EXPORT_SECRET!,workerSecret:process.env.TRAINING_EXPORT_WORKER_SECRET!,url};
+  const environment=process.env.VERCEL_ENV==="production"?"production" as const:"staging" as const;
+  return {owner,secret:process.env.TRAINING_EXPORT_SECRET!,workerSecret:process.env.TRAINING_EXPORT_WORKER_SECRET!,url,environment};
 }
