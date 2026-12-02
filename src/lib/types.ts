@@ -174,3 +174,6 @@ export type ConnectedAccount = {
   created_at: string;
   updated_at: string;
 };
+
+// Safe projection for Server Component -> Client Component.
+export type ConnectedAccountSummary = Pick<ConnectedAccount, "provider" | "display_name" | "avatar_url" | "scopes">;

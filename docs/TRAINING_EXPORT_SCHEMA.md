@@ -1,0 +1,3 @@
+# Training export — proposed schema
+
+Version 1.0 draft: source, schema_version, session UUID, revision, UTC start/end, local date/timezone and provenance, duration, status, workout snapshot, ordered exercise occurrences, sets, summary and quality flags. Set data: id, number, type/raw type, recorded load, reps, prescribed rest/source, actual rest, recorded completion timestamp/source, RIR/RPE if available, load mode/basis/laterality. Unknown = null; zero is explicit. Historical metadata must be labelled, not invented. Deterministic session filename and monotonic revision; canonical content hash excludes transport timestamps. Work volume is calculated only from recorded loads and reps and must report coverage. Draft only.

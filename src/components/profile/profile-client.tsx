@@ -49,7 +49,7 @@ import {
 } from "@/lib/schemas";
 import { normalizeStravaScopes, STRAVA_WRITE_SCOPE } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/browser";
-import type { BodyMeasurement, ConnectedAccount, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
+import type { BodyMeasurement, ConnectedAccountSummary, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
 import { formatDate, formatMinutes } from "@/lib/utils";
 
 export function ProfileClient({
@@ -67,7 +67,7 @@ export function ProfileClient({
   sessions: WorkoutSession[];
   goals: Goal[];
   measurements: BodyMeasurement[];
-  connectedAccounts: ConnectedAccount[];
+  connectedAccounts: ConnectedAccountSummary[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -589,7 +589,7 @@ function StravaConnectionCard({
   isPending,
   onDisconnect
 }: {
-  account?: ConnectedAccount;
+  account?: ConnectedAccountSummary;
   connected: boolean;
   needsWriteScope: boolean;
   isPending: boolean;

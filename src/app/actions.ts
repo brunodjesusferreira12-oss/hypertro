@@ -24,6 +24,7 @@ import {
 import type { GoalType, PrimaryGoal } from "@/lib/types";
 import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/strava";
 import { splitTextList } from "@/lib/utils";
+import { deleteOwnStravaAccount } from "@/lib/strava-account-store";
 
 export type ActionResult = {
   ok: boolean;
@@ -522,13 +523,9 @@ export async function disconnectConnectedAccountAction(provider: "strava"): Prom
   const { supabase, user, error } = await getSessionContext();
   if (error || !user) return error;
 
-  const { error: deleteError } = await supabase
-    .from("connected_accounts")
-    .delete()
-    .eq("user_id", user.id)
-    .eq("provider", provider);
-
-  if (deleteError) return { ok: false, message: deleteError.message };
+  if (provider !== "strava") return { ok: false, message: "Provedor inválido." };
+  const removed = await deleteOwnStravaAccount(supabase, user.id);
+  if (!removed) return { ok: false, message: "Não foi possível remover a conexão." };
 
   revalidatePath("/profile");
   return { ok: true, message: "Conexão removida." };

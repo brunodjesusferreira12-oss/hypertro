@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   authorizeUrl.searchParams.set("state", state);
 
   const cookieStore = await cookies();
-  cookieStore.set(STRAVA_STATE_COOKIE, state, {
+  cookieStore.set(STRAVA_STATE_COOKIE, `${state}:${user.id}`, {
     httpOnly: true,
     maxAge: 10 * 60,
     path: "/",

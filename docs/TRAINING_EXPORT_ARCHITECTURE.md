@@ -1,0 +1,3 @@
+# Training export — architecture
+
+Status: candidate, not released. Supabase is the source of truth. Proposed: atomic session completion plus transactional outbox, independent Strava and training export, protected server-side worker, idempotent destination. No network I/O inside the database transaction. Consent, allowlist and ownership checked at enqueue and send. No export yet implemented. Historical snapshots retain exercise occurrence and prescription metadata. External destination credentials stay server-side. Preserve trainer/student authorizations; viewing permission is not export permission.

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getStravaConfig, isStravaConfigured } from "@/lib/env";
 import { normalizeStravaScopes } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/server";
+import { saveOwnStravaAccount } from "@/lib/strava-account-store";
 
 const STRAVA_STATE_COOKIE = "hypertro_strava_state";
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
 
   cookieStore.delete(STRAVA_STATE_COOKIE);
 
-  if (!code || !state || !storedState || state !== storedState) {
+  if (!code || !state || !storedState) {
     profileUrl.searchParams.set("strava", "invalid_state");
     return NextResponse.redirect(profileUrl);
   }
@@ -48,6 +49,11 @@ export async function GET(request: NextRequest) {
 
   if (!user) {
     return NextResponse.redirect(new URL("/login", requestUrl.origin));
+  }
+
+  if (storedState !== `${state}:${user.id}`) {
+    profileUrl.searchParams.set("strava", "invalid_state");
+    return NextResponse.redirect(profileUrl);
   }
 
   const { clientId, clientSecret } = getStravaConfig();
@@ -81,10 +87,7 @@ export async function GET(request: NextRequest) {
 
   const displayName = [athlete?.firstname, athlete?.lastname].filter(Boolean).join(" ") || "Atleta Strava";
   const grantedScopes = normalizeStravaScopes([requestUrl.searchParams.get("scope"), token.scope]);
-  const { error } = await supabase.from("connected_accounts").upsert(
-    {
-      user_id: user.id,
-      provider: "strava",
+  const saved = await saveOwnStravaAccount(supabase, user.id, {
       provider_user_id: providerUserId,
       display_name: displayName,
       avatar_url: athlete?.profile_medium || athlete?.profile || null,
@@ -94,10 +97,8 @@ export async function GET(request: NextRequest) {
       token_type: token.token_type || "Bearer",
       expires_at: token.expires_at ? new Date(token.expires_at * 1000).toISOString() : null,
       provider_data: athlete || {}
-    },
-    { onConflict: "user_id,provider" }
-  );
+  });
 
-  profileUrl.searchParams.set("strava", error ? "save_error" : "connected");
+  profileUrl.searchParams.set("strava", saved ? "connected" : "save_error");
   return NextResponse.redirect(profileUrl);
 }

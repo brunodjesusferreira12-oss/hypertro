@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { demoImages, demoProfile, demoWorkout } from "@/lib/demo-data";
 import type {
   BodyMeasurement,
-  ConnectedAccount,
+  ConnectedAccountSummary,
   Exercise,
   Goal,
   Profile,
@@ -256,15 +256,15 @@ export async function getUserSettings(userId: string): Promise<UserSettings> {
   return (created as UserSettings | null) || fallback;
 }
 
-export async function getConnectedAccounts(userId: string): Promise<ConnectedAccount[]> {
+export async function getConnectedAccounts(userId: string): Promise<ConnectedAccountSummary[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("connected_accounts")
-    .select("*")
+    .select("provider, display_name, avatar_url, scopes")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
-  return (data as ConnectedAccount[] | null) || [];
+  return (data as ConnectedAccountSummary[] | null) || [];
 }
 
 export async function getRecentSessions(userId: string, limit = 30): Promise<WorkoutSession[]> {

@@ -1,0 +1,3 @@
+# Training export — security
+
+Keep provider credentials and privileged client server-only. Use explicit summary projection for UI; independently restrict database grants and preserve RLS. Verify authentication and ownership on each operation. No service credentials in public env, source, response or logs. Prefer least privilege; the candidate uses an isolated server-only service role client and requires security review before release. Separate pilot consent from trainer visibility. Dedicated destination with server-owned mapping, kill switch and revision-aware idempotency. No real account identifiers, audit findings or data in this public repo. Test grants, RLS and cross-account isolation in staging before release.

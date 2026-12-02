@@ -1,3 +1,5 @@
+import "server-only";
+import { readOwnStravaAccount, refreshOwnStravaCredentials } from "@/lib/strava-account-store";
 import { getStravaConfig } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import type { CompleteWorkoutSessionInput } from "@/lib/schemas";
@@ -38,14 +40,11 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
     return { status: "skipped", reason: "missing_config" };
   }
 
-  const { data: accountData } = await input.supabase
-    .from("connected_accounts")
-    .select("*")
-    .eq("user_id", input.userId)
-    .eq("provider", "strava")
-    .maybeSingle();
-
-  const account = accountData as ConnectedAccount | null;
+  const { account, ok } = await readOwnStravaAccount(input.supabase, input.userId);
+  if (!ok) {
+    await markSessionStravaError(input.supabase, input.userId, input.sessionId, "account_store_unavailable");
+    return { status: "failed", reason: "account_store_unavailable" };
+  }
 
   if (!account) {
     return { status: "skipped", reason: "not_connected" };
@@ -85,8 +84,7 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      const reason = `create_activity_${response.status}: ${errorText.slice(0, 240)}`;
+      const reason = `create_activity_${response.status}`;
       await markSessionStravaError(input.supabase, input.userId, input.sessionId, reason);
       return { status: "failed", reason };
     }
@@ -105,8 +103,8 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
       .eq("user_id", input.userId);
 
     return { status: "exported", activityId };
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "Erro desconhecido ao enviar ao Strava.";
+  } catch {
+    const reason = "strava_activity_request_failed";
     await markSessionStravaError(input.supabase, input.userId, input.sessionId, reason);
     return { status: "failed", reason };
   }
@@ -155,16 +153,13 @@ async function getValidStravaToken(
       return { ok: false, reason: "refresh_failed" };
     }
 
-    await supabase
-      .from("connected_accounts")
-      .update({
-        access_token: token.access_token,
-        refresh_token: token.refresh_token || account.refresh_token,
-        token_type: token.token_type || account.token_type || "Bearer",
-        expires_at: token.expires_at ? new Date(token.expires_at * 1000).toISOString() : account.expires_at
-      })
-      .eq("user_id", userId)
-      .eq("provider", "strava");
+    const saved = await refreshOwnStravaCredentials(supabase, userId, account.id, account.updated_at, {
+      access_token: token.access_token,
+      refresh_token: token.refresh_token || account.refresh_token,
+      token_type: token.token_type || account.token_type || "Bearer",
+      expires_at: token.expires_at ? new Date(token.expires_at * 1000).toISOString() : account.expires_at
+    });
+    if (!saved) return { ok: false, reason: "refresh_failed" };
 
     return { ok: true, accessToken: token.access_token };
   } catch {

@@ -1,0 +1,3 @@
+# Training export — setup (candidate)
+
+Use an independent test database, fake accounts and secrets configured only in the private environment. Server-only SUPABASE_SERVICE_ROLE_KEY is required by the candidate; do not reuse production credentials. No migration or rollout is authorized by this document. Keep automatic deploy disabled on this feature branch until staging is ready. Validate all legacy paths, OAuth and refresh. Coordinate code/grants transition with rollback plan. The current candidate is not suitable for production use until verified. No new external integration or cost commitment.
