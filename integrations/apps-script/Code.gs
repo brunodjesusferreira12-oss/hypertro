@@ -46,3 +46,15 @@ function runHypertroExportWorker(){
   if(response.getResponseCode()!==200)throw Error("worker_unavailable");
   var ack=JSON.parse(response.getContentText());if(!ack||ack.ok!==true)throw Error("worker_unavailable");
 }
+
+// Public liveness only: never expose settings, identity, data or credentials.
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({
+      ok: true,
+      service: "Hypertro Training Export",
+      version: "1.0",
+      status: "online"
+    }))
+    .setMimeType(ContentService.MimeType.JSON);
+}

@@ -22,3 +22,9 @@ test("same revision differing content rejected",()=>{const s=setup();s.send();as
 test("new revision replaces, old revision rejected",()=>{const s=setup();s.send();assert.equal(s.send({...s.data,revision:2}).ok,true);assert.equal(s.send().code,"destination_conflict");assert.equal(s.writes(),2)});
 test("lock busy and duplicate file fail closed",()=>{const s=setup();s.send();s.busy(true);assert.equal(s.send({...s.data,revision:2}).code,"busy");s.busy(false);s.files.set(s.filename,[...s.files.get(s.filename),...s.files.get(s.filename)]);assert.equal(s.send({...s.data,revision:2}).code,"destination_conflict");assert.equal(s.writes(),1)});
 test("malformed body fails",()=>{const s=setup();assert.equal(s.badJson().ok,false);assert.equal(s.writes(),0)});
+
+test("public GET returns liveness only",()=>{
+  const ctx={ContentService:{MimeType:{JSON:"json"},createTextOutput:s=>({setMimeType:()=>s})}};
+  runInNewContext(code,ctx,{timeout:1000});
+  assert.deepEqual(JSON.parse(ctx.doGet()),{ok:true,service:"Hypertro Training Export",version:"1.0",status:"online"});
+});
