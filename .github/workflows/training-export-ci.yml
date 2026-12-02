@@ -48,9 +48,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql
           psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/trainer-schema-fixture.sql
-          for file in phase_1b_strava_permissions_DRAFT.sql phase_1d_history_DRAFT.sql phase_1e_outbox_DRAFT.sql phase_1c_atomic_completion_DRAFT.sql; do
-            psql -v ON_ERROR_STOP=1 -f "supabase/proposals/$file"
-          done
+          psql -v ON_ERROR_STOP=1 -f supabase/release/01_prepare_compatible_CANDIDATE.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/release-transition.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/release/02_enforce_security_CANDIDATE.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/training-export-integration.sql
   application:
     runs-on: ubuntu-latest
