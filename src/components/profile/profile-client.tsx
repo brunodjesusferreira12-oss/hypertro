@@ -51,6 +51,8 @@ import { normalizeStravaScopes, STRAVA_WRITE_SCOPE } from "@/lib/strava-scopes";
 import { createClient } from "@/lib/supabase/browser";
 import type { BodyMeasurement, ConnectedAccountSummary, Goal, Profile, UserSettings, WorkoutSession } from "@/lib/types";
 import { formatDate, formatMinutes } from "@/lib/utils";
+import {TrainingExportCard} from "./training-export-card";
+import type {TrainingExportState} from "@/lib/training-export/service";
 
 export function ProfileClient({
   profile,
@@ -59,7 +61,8 @@ export function ProfileClient({
   sessions,
   goals,
   measurements,
-  connectedAccounts
+  connectedAccounts,
+  trainingExport
 }: {
   profile: Profile;
   email: string;
@@ -68,6 +71,7 @@ export function ProfileClient({
   goals: Goal[];
   measurements: BodyMeasurement[];
   connectedAccounts: ConnectedAccountSummary[];
+  trainingExport?: TrainingExportState|null;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -339,6 +343,8 @@ export function ProfileClient({
         isPending={isPending}
         onDisconnect={disconnectStrava}
       />
+
+      {trainingExport ? <TrainingExportCard state={trainingExport}/> : null}
 
       <Card>
         <h2 className="mb-4 text-lg font-black">Conta</h2>

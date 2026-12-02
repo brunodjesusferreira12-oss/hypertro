@@ -1,0 +1,18 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {makeExportPayload,exportFilename,validateAck} from "../src/lib/training-export/contract.mjs";
+const ids=["10000000-0000-4000-8000-000000000001","10000000-0000-4000-8000-000000000002","10000000-0000-4000-8000-000000000003","10000000-0000-4000-8000-000000000004","10000000-0000-4000-8000-000000000005","10000000-0000-4000-8000-000000000006"];
+const fixture={"session_id":"10000000-0000-4000-8000-000000000001","status":"completed","started_at":"2026-01-01T01:00:00Z","ended_at":"2026-01-01T02:00:00Z","captured_at":"2026-01-01T02:00:01Z","duration_seconds":3600,"snapshot_source":"captured_at_completion","workout":{"id":"10000000-0000-4000-8000-000000000002","name":"Teste","private_email":"fake@example.invalid"},"sets":[{"id":"10000000-0000-4000-8000-000000000003","exercise_id":"10000000-0000-4000-8000-000000000004","occurrence_id":"10000000-0000-4000-8000-000000000005","set_number":1,"set_type_raw":"Normal","weight_kg":20,"reps":5,"primary_muscle":"Costas"},{"id":"10000000-0000-4000-8000-000000000006","exercise_id":"10000000-0000-4000-8000-000000000004","occurrence_id":"10000000-0000-4000-8000-000000000005","set_number":2,"set_type_raw":"Aquecimento","weight_kg":null,"reps":8,"primary_muscle":"Costas"}],"email":"fake@example.invalid"};
+test("volume & coverage",()=>assert.equal((()=>{let x=makeExportPayload(fixture,1);return x.summary.recorded_load_volume_kg===100&&x.summary.volume_coverage===0.5&&x.summary.total_reps===13})(),true));
+test("unknown vs zero",()=>assert.equal((()=>{let x=makeExportPayload({...fixture,sets:[{...fixture.sets[0],weight_kg:0},fixture.sets[1]]},1);return x.summary.recorded_load_volume_kg===0&&x.exercises[0].sets[1].weight_kg===null})(),true));
+test("pilot date",()=>assert.equal((()=>makeExportPayload(fixture,1).date==="2025-12-31")(),true));
+test("privacy projection",()=>assert.equal((()=>!JSON.stringify(makeExportPayload(fixture,1)).includes("example.invalid"))(),true));
+test("warmup and work",()=>assert.equal((()=>{let x=makeExportPayload(fixture,1);return x.summary.work_sets===1&&x.summary.warmup_sets===1})(),true));
+test("legacy flag",()=>assert.equal((()=>makeExportPayload({...fixture,snapshot_source:"legacy_current_catalog",sets:fixture.sets.map(x=>({...x,occurrence_id:null}))},1).data_quality.missing_occurrence_sets===2)(),true));
+test("stable serialization",()=>assert.equal((()=>JSON.stringify(makeExportPayload(fixture,1))===JSON.stringify(makeExportPayload(fixture,1)))(),true));
+test("reject invalid rows",()=>assert.equal((()=>{try{makeExportPayload({...fixture,sets:[{...fixture.sets[0],weight_kg:-1}]},1);return false}catch{return true}})(),true));
+test("reject duplicate id",()=>assert.equal((()=>{try{makeExportPayload({...fixture,sets:[fixture.sets[0],fixture.sets[0]]},1);return false}catch{return true}})(),true));
+test("deterministic filename",()=>assert.equal((()=>exportFilename(ids[0])==="hypertro-"+ids[0]+".json")(),true));
+test("HTTP success alone insufficient",()=>assert.equal((()=>!validateAck({ok:false},ids[0],1,exportFilename(ids[0])).ok)(),true));
+test("wrong revision rejected",()=>assert.equal((()=>!validateAck({ok:true,session_id:ids[0],revision:2,filename:exportFilename(ids[0])},ids[0],1,exportFilename(ids[0])).ok)(),true));
+test("correct ack",()=>assert.equal((()=>validateAck({ok:true,session_id:ids[0],revision:1,filename:exportFilename(ids[0])},ids[0],1,exportFilename(ids[0])).ok)(),true));

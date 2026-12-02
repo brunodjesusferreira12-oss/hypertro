@@ -166,4 +166,17 @@ grant execute on function public.set_training_export_consent_v1(uuid,boolean),pu
  public.enqueue_training_history_v1(uuid,integer),public.retry_training_exports_v1(uuid),
  public.claim_training_export_v1(uuid),public.authorize_training_export_claim_v1(uuid,uuid,uuid),
  public.finish_training_export_v1(uuid,uuid,uuid,boolean,text) to service_role;
+create function public.training_export_status_v1(p_owner uuid)
+returns table(enabled boolean,sent bigint,pending bigint,failed bigint,cancelled bigint,last_sync timestamptz,last_error text)
+language sql security invoker set search_path='' as $$
+  select coalesce((select s.enabled from public.training_export_settings s where s.user_id=p_owner),false),
+    count(*) filter(where j.status='sent'),count(*) filter(where j.status in ('pending','processing')),
+    count(*) filter(where j.status='failed'),count(*) filter(where j.status='cancelled'),
+    max(j.sent_at),(select j2.last_error from public.training_export_jobs j2
+      where j2.user_id=p_owner and j2.status in ('failed','pending') and j2.last_error is not null
+      order by j2.created_at desc limit 1)
+  from public.training_export_jobs j where j.user_id=p_owner
+$$;
+revoke all on function public.training_export_status_v1(uuid) from public,anon,authenticated;
+grant execute on function public.training_export_status_v1(uuid) to service_role;
 commit;

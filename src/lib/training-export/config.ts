@@ -1,7 +1,11 @@
 import "server-only";
+export function getTrainingExportPilot() {
+  const owner=process.env.TRAINING_EXPORT_PILOT_USER_ID || "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner) ? owner.toLowerCase() : null;
+}
 export function getTrainingExportConfig() {
   if (process.env.TRAINING_EXPORT_ENABLED !== "true") return null;
-  const owner=process.env.TRAINING_EXPORT_PILOT_USER_ID || "";
+  const owner=getTrainingExportPilot() || "";
   const secret=process.env.TRAINING_EXPORT_SECRET || "";
   const workerSecret=process.env.TRAINING_EXPORT_WORKER_SECRET || "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner)

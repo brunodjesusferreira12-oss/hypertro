@@ -76,6 +76,7 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
   try {
     const response = await fetch("https://www.strava.com/api/v3/activities", {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: {
         authorization: `Bearer ${token.accessToken}`,
         "content-type": "application/x-www-form-urlencoded"
@@ -91,6 +92,10 @@ export async function exportWorkoutSessionToStrava(input: StravaExportInput): Pr
 
     const activity = (await response.json()) as StravaActivityResponse;
     const activityId = activity.id ? String(activity.id) : "";
+    if (!activityId) {
+      await markSessionStravaError(input.supabase,input.userId,input.sessionId,"invalid_activity_ack");
+      return {status:"failed",reason:"invalid_activity_ack"};
+    }
 
     await input.supabase
       .from("workout_sessions")
@@ -137,6 +142,7 @@ async function getValidStravaToken(
   try {
     const response = await fetch("https://www.strava.com/oauth/token", {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: {
         "content-type": "application/x-www-form-urlencoded"
       },

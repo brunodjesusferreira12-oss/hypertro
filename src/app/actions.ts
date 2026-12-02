@@ -26,6 +26,7 @@ import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/str
 import { splitTextList } from "@/lib/utils";
 import { deleteOwnStravaAccount } from "@/lib/strava-account-store";
 import { persistOwnWorkoutCompletion } from "@/lib/workout-completion-store";
+import {processOwnCompletedWorkout} from "@/lib/training-export/service";
 
 export type ActionResult = {
   ok: boolean;
@@ -587,6 +588,7 @@ export async function completeWorkoutSessionAction(input: CompleteWorkoutSession
   // A replay must not create a second Strava activity.
   let message = "Treino já finalizado e histórico salvo.";
   if (result.created) {
+    await processOwnCompletedWorkout(user.id);
     try {
       const stravaResult = await exportWorkoutSessionToStrava({
         supabase, userId: user.id, sessionId: result.sessionId,

@@ -121,7 +121,9 @@ begin
     workout_exercise_id uuid,exercise_id uuid,set_number integer,set_type text,
     weight_kg numeric,reps integer,rest_seconds integer);
 
-  perform public.capture_training_snapshot_v1(p_owner,v_id,false);
+  if not public.capture_training_snapshot_v1(p_owner,v_id,false) then
+    raise exception using errcode='22023', message='snapshot capture failed';
+  end if;
   if p_export_allowed is true then
     perform public.enqueue_training_export_v1(p_owner,v_id);
   end if;
