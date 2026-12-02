@@ -25,11 +25,13 @@ import type { GoalType, PrimaryGoal } from "@/lib/types";
 import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/strava";
 import { splitTextList } from "@/lib/utils";
 import { deleteOwnStravaAccount } from "@/lib/strava-account-store";
+import { persistOwnWorkoutCompletion } from "@/lib/workout-completion-store";
 
 export type ActionResult = {
   ok: boolean;
   message: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  completionRetry?: "same" | "edit";
 };
 
 function zodFailure(error: z.ZodError): ActionResult {
@@ -567,61 +569,39 @@ export async function addBodyMeasurementAction(input: BodyMeasurementInput): Pro
 
 export async function completeWorkoutSessionAction(input: CompleteWorkoutSessionInput): Promise<ActionResult> {
   const parsed = completeWorkoutSessionSchema.safeParse(input);
-  if (!parsed.success) return zodFailure(parsed.error);
+  if (!parsed.success) return { ...zodFailure(parsed.error), completionRetry: "edit" };
 
   const { supabase, user, error } = await getSessionContext();
-  if (error || !user) return error;
+  if (error || !user) return { ok: false, message: "Sessão expirada. Entre novamente.", completionRetry: "same" };
 
   const values = parsed.data;
-  const { data: session, error: sessionError } = await supabase
-    .from("workout_sessions")
-    .insert({
-      user_id: user.id,
-      workout_id: values.workout_id,
-      started_at: values.started_at,
-      ended_at: values.ended_at,
-      duration_seconds: values.duration_seconds,
-      status: "completed"
-    })
-    .select("id")
-    .single();
-
-  if (sessionError || !session) {
-    return { ok: false, message: sessionError?.message || "Não foi possível finalizar o treino." };
+  const result = await persistOwnWorkoutCompletion(supabase, user.id, values);
+  if (!result.ok) {
+    return result.rejected
+      ? { ok: false, message: "Treino rejeitado: revise a ficha e as séries antes de tentar novamente.", completionRetry: "edit" }
+      : { ok: false, message: "Não foi possível confirmar o salvamento. Tente finalizar novamente sem alterar os dados.", completionRetry: "same" };
   }
 
-  const rows = values.sets.map((set) => ({
-    user_id: user.id,
-    session_id: session.id as string,
-    workout_exercise_id: set.workout_exercise_id,
-    exercise_id: set.exercise_id,
-    set_number: set.set_number,
-    set_type: set.set_type,
-    weight_kg: set.weight_kg,
-    reps: set.reps,
-    rest_seconds: set.rest_seconds,
-    completed_at: new Date().toISOString()
-  }));
-
-  const { error: setsError } = await supabase.from("workout_session_sets").insert(rows);
-
-  if (setsError) return { ok: false, message: setsError.message };
-
-  const stravaResult = await exportWorkoutSessionToStrava({
-    supabase,
-    userId: user.id,
-    sessionId: session.id as string,
-    workoutId: values.workout_id,
-    startedAt: values.started_at,
-    durationSeconds: values.duration_seconds,
-    sets: values.sets
-  });
-
+  // The transaction has committed. External I/O is intentionally separate.
+  // A replay must not create a second Strava activity.
+  let message = "Treino já finalizado e histórico salvo.";
+  if (result.created) {
+    try {
+      const stravaResult = await exportWorkoutSessionToStrava({
+        supabase, userId: user.id, sessionId: result.sessionId,
+        workoutId: values.workout_id, startedAt: values.started_at,
+        durationSeconds: values.duration_seconds, sets: values.sets
+      });
+      message = getWorkoutCompletionMessage(stravaResult);
+    } catch {
+      message = "Treino salvo. Não foi possível confirmar o envio ao Strava.";
+    }
+  }
   revalidatePath("/home");
   revalidatePath("/statistics");
   revalidatePath("/workouts");
   revalidatePath("/profile");
-  return { ok: true, message: getWorkoutCompletionMessage(stravaResult) };
+  return { ok: true, message };
 }
 
 function getOnboardingGoal(primaryGoal: PrimaryGoal): { title: string; type: GoalType; unit: string; targetValue: number } {

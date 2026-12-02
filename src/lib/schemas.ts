@@ -120,22 +120,26 @@ export const settingsSchema = z.object({
 });
 
 export const completedSetSchema = z.object({
-  workout_exercise_id: z.string().uuid().nullable(),
+  workout_exercise_id: z.string().uuid(),
   exercise_id: z.string().uuid(),
-  set_number: z.number().int().min(1),
-  set_type: z.string().default("normal"),
-  weight_kg: z.number().min(0).nullable(),
-  reps: z.number().min(0).nullable(),
-  rest_seconds: z.number().min(0).nullable()
+  set_number: z.number().int().min(1).max(2147483647),
+  set_type: z.string().trim().min(1).max(100).default("normal"),
+  weight_kg: z.number().min(0).max(99999.99).nullable(),
+  reps: z.number().int().min(0).max(2147483647).nullable(),
+  rest_seconds: z.number().int().min(0).max(2147483647).nullable()
 });
 
 export const completeWorkoutSessionSchema = z.object({
+  request_id: z.string().uuid(),
   workout_id: z.string().uuid(),
-  started_at: z.string(),
-  ended_at: z.string(),
-  duration_seconds: z.number().int().min(0),
-  sets: z.array(completedSetSchema).min(1)
-});
+  started_at: z.string().datetime({ offset: true }),
+  ended_at: z.string().datetime({ offset: true }),
+  duration_seconds: z.number().int().min(0).max(2147483647),
+  sets: z.array(completedSetSchema).min(1).max(512)
+}).refine((value) => {
+  const seconds = (Date.parse(value.ended_at) - Date.parse(value.started_at)) / 1000;
+  return Number.isFinite(seconds) && seconds >= 0 && Math.floor(seconds) === value.duration_seconds;
+}, { message: "Horários ou duração inconsistentes.", path: ["ended_at"] });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignupInput = z.infer<typeof signupSchema>;

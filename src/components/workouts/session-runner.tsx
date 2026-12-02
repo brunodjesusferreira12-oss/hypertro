@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,8 @@ import {
   UserRound
 } from "lucide-react";
 import { completeWorkoutSessionAction } from "@/app/actions";
+import { makeCompletionRequest } from "@/lib/completion-request";
+import type { CompleteWorkoutSessionInput } from "@/lib/schemas";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { resolveExerciseMedia } from "@/lib/media";
 import type { Workout } from "@/lib/types";
@@ -74,6 +76,8 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   const [activeVideoExerciseId, setActiveVideoExerciseId] = useState<string | null>(null);
   const [restLeft, setRestLeft] = useState(0);
   const [isPending, startTransition] = useTransition();
+  const pendingCompletion = useRef<CompleteWorkoutSessionInput | null>(null);
+  const submitting = useRef(false);
   const items = workout.workout_exercises || [];
 
   const [sets, setSets] = useState<SetState[]>(() =>
@@ -114,6 +118,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   }
 
   function updateSet(setNumber: number, field: "weight_kg" | "reps" | "rest_seconds", value: string) {
+    if (pendingCompletion.current) return;
     setSets((previous) =>
       previous.map((set) =>
         set.workout_exercise_id === current.id && set.set_number === setNumber
@@ -124,6 +129,7 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   }
 
   function completeSet() {
+    if (pendingCompletion.current) return;
     if (!currentSet) {
       if (currentIndex < items.length - 1) setCurrentIndex((value) => value + 1);
       return;
@@ -145,25 +151,34 @@ export function SessionRunner({ workout }: { workout: Workout }) {
   }
 
   function finishWorkout() {
+    if (submitting.current) return;
     const doneSets = sets.filter((set) => set.done);
-    if (doneSets.length === 0) {
+    if (!pendingCompletion.current && doneSets.length === 0) {
       setMessage("Conclua ao menos uma série antes de finalizar.");
       return;
     }
-
+    if (!pendingCompletion.current) {
+      pendingCompletion.current = makeCompletionRequest(
+        crypto.randomUUID(), workout.id, startedAt, new Date(),
+        doneSets.map(({ done, ...set }) => set)
+      );
+    }
+    const request = pendingCompletion.current;
+    submitting.current = true;
     startTransition(async () => {
-      const durationSeconds = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
-      const result = await completeWorkoutSessionAction({
-        workout_id: workout.id,
-        started_at: startedAt.toISOString(),
-        ended_at: new Date().toISOString(),
-        duration_seconds: durationSeconds,
-        sets: doneSets.map(({ done, ...set }) => set)
-      });
-      setMessage(result.message);
-      if (result.ok) {
-        router.push("/statistics");
-        router.refresh();
+      try {
+        const result = await completeWorkoutSessionAction(request);
+        setMessage(result.message);
+        if (result.ok) {
+          router.push("/statistics");
+          router.refresh();
+        } else if (result.completionRetry === "edit") {
+          pendingCompletion.current = null;
+        }
+      } catch {
+        setMessage("Salvamento não confirmado. Finalize novamente nesta tela para reenviar a mesma solicitação.");
+      } finally {
+        submitting.current = false;
       }
     });
   }
