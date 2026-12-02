@@ -14,9 +14,9 @@ export async function syncTrainingExportNow(){
 }
 export async function exportTrainingHistory(){
   try{
-    const n=await enqueueOwnHistory();if(n===null)return {ok:false,message:"Exportação indisponível."};
+    const requested=await enqueueOwnHistory();if(!requested)return {ok:false,message:"Exportação indisponível."};
     try{await processTrainingExports(2)}catch{}
     revalidatePath("/profile");
-    return {ok:true,message:n+" sessões adicionadas à fila. Repita para carregar o próximo lote (até 25)."};
+    return {ok:true,message:"Exportação integral do histórico solicitada. Os lotes serão processados pelo sincronizador."};
   }catch{return {ok:false,message:"Não foi possível adicionar o histórico."}}
 }

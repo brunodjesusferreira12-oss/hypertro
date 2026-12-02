@@ -3,6 +3,7 @@ begin;
 create table public.training_export_settings (
   user_id uuid primary key references auth.users(id) on delete cascade,
   enabled boolean not null default false,
+  history_requested boolean not null default false,
   consent_epoch uuid not null default gen_random_uuid(),
   consented_at timestamptz,
   revoked_at timestamptz
@@ -48,8 +49,11 @@ begin
   if v_old=p_enabled then return; end if;
   update public.training_export_settings set enabled=p_enabled,consent_epoch=gen_random_uuid(),
     consented_at=case when p_enabled then now() else consented_at end,
-    revoked_at=case when p_enabled then null else now() end where user_id=p_owner;
+    revoked_at=case when p_enabled then null else now() end,
+    history_requested=case when p_enabled then history_requested else false end where user_id=p_owner;
   if not p_enabled then
+    update public.training_export_attempts a set ended_at=now(),outcome='cancelled',error_code='consent_revoked'
+      from public.training_export_jobs j where j.id=a.job_id and j.user_id=p_owner and a.ended_at is null;
     update public.training_export_jobs set status='cancelled',lease_id=null,lease_until=null,last_error='consent_revoked'
       where user_id=p_owner and status in ('pending','processing','failed');
   end if;
@@ -167,16 +171,37 @@ grant execute on function public.set_training_export_consent_v1(uuid,boolean),pu
  public.claim_training_export_v1(uuid),public.authorize_training_export_claim_v1(uuid,uuid,uuid),
  public.finish_training_export_v1(uuid,uuid,uuid,boolean,text) to service_role;
 create function public.training_export_status_v1(p_owner uuid)
-returns table(enabled boolean,sent bigint,pending bigint,failed bigint,cancelled bigint,last_sync timestamptz,last_error text)
+returns table(enabled boolean,sent bigint,pending bigint,failed bigint,cancelled bigint,last_sync timestamptz,last_error text,history_requested boolean)
 language sql security invoker set search_path='' as $$
   select coalesce((select s.enabled from public.training_export_settings s where s.user_id=p_owner),false),
     count(*) filter(where j.status='sent'),count(*) filter(where j.status in ('pending','processing')),
     count(*) filter(where j.status='failed'),count(*) filter(where j.status='cancelled'),
     max(j.sent_at),(select j2.last_error from public.training_export_jobs j2
       where j2.user_id=p_owner and j2.status in ('failed','pending') and j2.last_error is not null
-      order by j2.created_at desc limit 1)
+      order by j2.created_at desc limit 1),
+    coalesce((select s.history_requested from public.training_export_settings s where s.user_id=p_owner),false)
   from public.training_export_jobs j where j.user_id=p_owner
 $$;
 revoke all on function public.training_export_status_v1(uuid) from public,anon,authenticated;
 grant execute on function public.training_export_status_v1(uuid) to service_role;
+-- Explicit opt-in to ALL eligible historical sessions. The worker expands at
+-- most one 25-session batch per invocation. Revocation clears the request.
+create function public.request_training_history_v1(p_owner uuid)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+  update public.training_export_settings set history_requested=true where user_id=p_owner and enabled;
+  return found;
+end $$;
+create function public.fill_training_history_v1(p_owner uuid)
+returns integer language plpgsql security invoker set search_path='' as $$
+declare v_count integer;
+begin
+  perform 1 from public.training_export_settings where user_id=p_owner and enabled and history_requested for update;
+  if not found then return 0; end if;
+  v_count:=public.enqueue_training_history_v1(p_owner,25);
+  if v_count<25 then update public.training_export_settings set history_requested=false where user_id=p_owner; end if;
+  return v_count;
+end $$;
+revoke all on function public.request_training_history_v1(uuid),public.fill_training_history_v1(uuid) from public,anon,authenticated;
+grant execute on function public.request_training_history_v1(uuid),public.fill_training_history_v1(uuid) to service_role;
 commit;

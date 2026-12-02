@@ -22,12 +22,13 @@ export function TrainingExportCard({state}:{state:TrainingExportState}){
     <p className="mt-3 font-bold text-[var(--primary)]">{!state.available?"Pausada pelo sistema":state.enabled?"Sincronização automática autorizada":"Desconectada"}</p>
     <div className="mt-4 grid grid-cols-3 gap-2 text-center">{[["Sincronizados",state.sent],["Pendentes",state.pending],["Falhas",state.failed]].map(([label,value])=><div key={label} className="rounded-xl bg-white/5 p-2"><strong className="block text-lg">{value}</strong><span className="text-xs text-[var(--muted)]">{label}</span></div>)}</div>
     <p className="mt-3 text-xs text-[var(--muted)]">Última sincronização: {last}</p>
+    {state.historyRequested?<p className="mt-2 text-xs text-[var(--muted)]">Histórico em processamento por lotes.</p>:null}
     {state.lastError?<p className="mt-2 text-xs text-amber-300">Há uma falha registrada. Tente sincronizar novamente.</p>:null}
     <div className="mt-4 grid gap-2">
       {!state.enabled?<><label className="flex items-start gap-2 text-xs text-[var(--muted)]"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Autorizo o envio dos meus treinos para a pasta privada configurada, para leitura e análise pelo ChatGPT.</label>
       <button className={button+" bg-[var(--primary)] text-black"} disabled={pending||!consent||!state.available} onClick={()=>run(()=>changeTrainingExportConsent(true))}>Ativar sincronização</button></>:<>
       <button className={button+" bg-[var(--primary)] text-black"} disabled={pending||!state.available} onClick={()=>run(syncTrainingExportNow)}>Sincronizar agora</button>
-      <button className={button} disabled={pending||!state.available} onClick={()=>run(exportTrainingHistory)}>Exportar histórico (até 25 por lote)</button>
+      <button className={button} disabled={pending||!state.available} onClick={()=>run(exportTrainingHistory)}>Exportar histórico completo</button>
       <button className={button+" text-red-400"} disabled={pending} onClick={()=>run(()=>changeTrainingExportConsent(false))}>Desconectar</button></>}
     </div>
     <p className="mt-4 flex gap-2 text-xs text-[var(--muted)]"><ShieldCheck size={16} className="shrink-0 text-[var(--primary)]"/> Desconectar cancela envios pendentes. Arquivos já gravados permanecem no Drive; um envio em andamento pode terminar.</p>

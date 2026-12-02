@@ -5,7 +5,7 @@ import {getTrainingExportConfig,getTrainingExportPilot} from "./config";
 import {makeExportPayload} from "./contract.mjs";
 import {sendTrainingExport} from "./transport";
 
-export type TrainingExportState={enabled:boolean;available:boolean;sent:number;pending:number;failed:number;cancelled:number;lastSync:string|null;lastError:string|null};
+export type TrainingExportState={enabled:boolean;available:boolean;sent:number;pending:number;failed:number;cancelled:number;lastSync:string|null;lastError:string|null;historyRequested:boolean};
 function serverClient(){
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -24,7 +24,7 @@ export async function getOwnTrainingExportState():Promise<TrainingExportState|nu
     const {data,error}=await serverClient().rpc("training_export_status_v1",{p_owner:owner});
     const r=Array.isArray(data)?data[0]:null;
     if(error||!r)return null;
-    return {enabled:r.enabled===true,available:!!getTrainingExportConfig(),sent:Number(r.sent),pending:Number(r.pending),failed:Number(r.failed),cancelled:Number(r.cancelled),lastSync:r.last_sync??null,lastError:r.last_error??null};
+    return {enabled:r.enabled===true,available:!!getTrainingExportConfig(),sent:Number(r.sent),pending:Number(r.pending),failed:Number(r.failed),cancelled:Number(r.cancelled),lastSync:r.last_sync??null,lastError:r.last_error??null,historyRequested:r.history_requested===true};
   }catch{return null}
 }
 export async function setOwnTrainingExportConsent(enabled:boolean){
@@ -35,8 +35,8 @@ export async function setOwnTrainingExportConsent(enabled:boolean){
 }
 export async function enqueueOwnHistory(){
   const owner=await ownPilot();if(!owner||!getTrainingExportConfig())return null;
-  const {data,error}=await serverClient().rpc("enqueue_training_history_v1",{p_owner:owner,p_limit:25});
-  return error?null:Number(data);
+  const {data,error}=await serverClient().rpc("request_training_history_v1",{p_owner:owner});
+  return !error&&data===true;
 }
 export async function retryOwnExports(){
   const owner=await ownPilot();if(!owner||!getTrainingExportConfig())return false;
@@ -49,6 +49,8 @@ export async function retryOwnExports(){
 export async function processTrainingExports(limit=1){
   const config=getTrainingExportConfig();if(!config)return {processed:0,sent:0};
   const db=serverClient();let processed=0,sent=0;
+  const fill=await db.rpc("fill_training_history_v1",{p_owner:config.owner});
+  if(fill.error)throw Error("training_export_history");
   for(let i=0;i<Math.max(1,Math.min(limit,3));i++){
     const {data,error}=await db.rpc("claim_training_export_v1",{p_owner:config.owner});
     if(error)throw Error("training_export_claim");

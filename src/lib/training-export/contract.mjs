@@ -14,7 +14,7 @@ export function makeExportPayload(snapshot, revision) {
   const timezone="America/Fortaleza";
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(snapshot.started_at)).map(x=>[x.type,x.value]));
   const groups=new Map(), seen=new Set(), muscles=new Map();
-  let knownLoads=0, knownReps=0, volume=0, reps=0, warmup=0, work=0, unknownType=0, missingOccurrence=0;
+  let knownLoads=0, recordedWeights=0, knownReps=0, volume=0, reps=0, warmup=0, work=0, unknownType=0, missingOccurrence=0;
   for(const row of snapshot.sets) {
     if(!row || !uuid(row.id)||seen.has(row.id)||!uuid(row.exercise_id)) throw Error("invalid_payload");
     seen.add(row.id);
@@ -43,6 +43,7 @@ export function makeExportPayload(snapshot, revision) {
       reps:repetitions,rest_seconds:recordedRest,rest_source:recordedRest===null?null:"recorded_prescription_or_input",
       actual_rest_seconds:null,completed_at:timestamp(row.completed_at)?new Date(row.completed_at).toISOString():null,
       completed_at_source:timestamp(row.completed_at)?(snapshot.snapshot_source==="captured_at_completion"?"server_submission":"legacy_recorded"):null,rir:null,rpe:null});
+    if(weight!==null)recordedWeights++;
     if(repetitions!==null){knownReps++;reps+=repetitions;}
     const muscle=group.primary_muscle||"unknown";
     const m=muscles.get(muscle)||{primary_muscle:group.primary_muscle,sets:0,recorded_load_volume_kg:null,known_volume_sets:0};
@@ -68,7 +69,7 @@ export function makeExportPayload(snapshot, revision) {
       recorded_load_density_kg_per_min:knownLoads&&duration>0?volume/(duration/60):null,
       primary_muscle_distribution:[...muscles.values()]},
     data_quality:{legacy_metadata:snapshot.snapshot_source==="legacy_current_catalog",missing_occurrence_sets:missingOccurrence,
-      unknown_load_sets:seen.size-knownLoads,unknown_reps_sets:seen.size-knownReps,load_basis_known:false,
+      unknown_load_sets:seen.size-recordedWeights,unknown_reps_sets:seen.size-knownReps,load_basis_known:false,
       actual_rest_available:false,per_set_time_measured:false,volume_is_recorded_load_only:true,
       exercise_order_incomplete:missingOccurrence>0||exercises.some(e=>e.position===null)}};
 }

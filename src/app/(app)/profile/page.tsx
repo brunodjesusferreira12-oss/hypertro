@@ -11,6 +11,8 @@ import {
   getUserSettings
 } from "@/lib/data";
 
+export const maxDuration = 60;
+
 export default async function ProfilePage() {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login");
