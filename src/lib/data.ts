@@ -120,6 +120,7 @@ export async function getExercises(userId: string): Promise<Exercise[]> {
     .from("exercises")
     .select("*")
     .or(`is_system.eq.true,user_id.eq.${userId}`)
+    .is("archived_at", null)
     .order("is_system", { ascending: false })
     .order("primary_muscle", { ascending: true })
     .order("name", { ascending: true });

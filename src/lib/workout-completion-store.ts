@@ -2,6 +2,7 @@ import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { createClient } from "@/lib/supabase/server";
 import type { CompleteWorkoutSessionInput } from "@/lib/schemas";
+import { getTrainingExportConfig } from "@/lib/training-export/config";
 
 type SessionClient = Awaited<ReturnType<typeof createClient>>;
 type Result = { ok: true; sessionId: string; created: boolean } | { ok: false; rejected: boolean };
@@ -23,7 +24,8 @@ export async function persistOwnWorkoutCompletion(
     const { data, error } = await server.rpc("complete_workout_session_v1", {
       p_owner: user.id, p_request_id: input.request_id, p_workout_id: input.workout_id,
       p_started_at: input.started_at, p_ended_at: input.ended_at,
-      p_duration_seconds: input.duration_seconds, p_sets: input.sets
+      p_duration_seconds: input.duration_seconds, p_sets: input.sets,
+      p_export_allowed: getTrainingExportConfig()?.owner === user.id
     });
     if (error) return { ok: false, rejected: error.code === "22023" };
     const row = Array.isArray(data) && data.length === 1 ? data[0] : null;

@@ -1,4 +1,5 @@
 -- DRAFT: only for an isolated staging database matching current production schema.
+-- Apply 1D and 1E proposals before this file in isolated staging.
 -- Do NOT run on production. Coordinate application release with privilege changes.
 -- Existing sessions remain untouched; NULL key is intentional for legacy rows.
 begin;
@@ -10,7 +11,7 @@ create unique index workout_sessions_owner_completion_key
 create function public.complete_workout_session_v1(
   p_owner uuid, p_request_id uuid, p_workout_id uuid,
   p_started_at timestamptz, p_ended_at timestamptz,
-  p_duration_seconds integer, p_sets jsonb
+  p_duration_seconds integer, p_sets jsonb, p_export_allowed boolean
 ) returns table(session_id uuid, created boolean)
 language plpgsql security invoker set search_path = '' set timezone = 'UTC'
 as $$
@@ -120,12 +121,16 @@ begin
     workout_exercise_id uuid,exercise_id uuid,set_number integer,set_type text,
     weight_kg numeric,reps integer,rest_seconds integer);
 
+  perform public.capture_training_snapshot_v1(p_owner,v_id,false);
+  if p_export_allowed is true then
+    perform public.enqueue_training_export_v1(p_owner,v_id);
+  end if;
   return query select v_id,true;
 end $$;
 
-revoke all on function public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb)
+revoke all on function public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb,boolean)
   from public,anon,authenticated;
-grant execute on function public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb)
+grant execute on function public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb,boolean)
   to service_role;
 
 -- Prevent client insertion outside the transaction. Session updates remain
@@ -138,9 +143,9 @@ grant select,insert,update on public.workout_sessions,public.workout_session_set
 
 do $$
 begin
-  if has_function_privilege('anon','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb)','EXECUTE')
-    or has_function_privilege('authenticated','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb)','EXECUTE')
-    or not has_function_privilege('service_role','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb)','EXECUTE')
+  if has_function_privilege('anon','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb,boolean)','EXECUTE')
+    or has_function_privilege('authenticated','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb,boolean)','EXECUTE')
+    or not has_function_privilege('service_role','public.complete_workout_session_v1(uuid,uuid,uuid,timestamptz,timestamptz,integer,jsonb,boolean)','EXECUTE')
     or has_any_column_privilege('authenticated','public.workout_sessions','INSERT')
     or has_any_column_privilege('authenticated','public.workout_session_sets','INSERT')
     or has_any_column_privilege('anon','public.workout_sessions','INSERT')

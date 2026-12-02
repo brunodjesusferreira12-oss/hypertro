@@ -65,6 +65,7 @@ async function ensureAccessibleExerciseIds(
     .from("exercises")
     .select("id")
     .in("id", uniqueIds)
+    .is("archived_at", null)
     .or(`is_system.eq.true,user_id.eq.${userId}`);
 
   if (error) {
@@ -164,7 +165,7 @@ export async function deleteExerciseAction(id: string): Promise<ActionResult> {
 
   const { error: deleteError } = await supabase
     .from("exercises")
-    .delete()
+    .update({ archived_at: new Date().toISOString() })
     .eq("id", id)
     .eq("user_id", user.id)
     .eq("is_system", false);
@@ -174,7 +175,7 @@ export async function deleteExerciseAction(id: string): Promise<ActionResult> {
   }
 
   revalidatePath("/exercises");
-  return { ok: true, message: "Exercício excluido." };
+  return { ok: true, message: "Exercício arquivado; histórico preservado." };
 }
 
 export async function createWorkoutAction(input: WorkoutInput): Promise<ActionResult> {
