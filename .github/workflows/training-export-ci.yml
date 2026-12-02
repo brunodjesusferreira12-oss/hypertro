@@ -1,7 +1,7 @@
 name: Training export candidate CI
 on:
   push:
-    branches: [feature/training-data-integration]
+    branches: [feature/training-data-integration, feature/chatgpt-prescriptions]
 permissions:
   contents: read
 jobs:

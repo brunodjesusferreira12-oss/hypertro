@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parsePrescription,resolveExercise} from "../src/lib/prescriptions/contract.mjs";
+const uid="00000000-0000-4000-8000-000000000001",eid="00000000-0000-4000-8000-000000000002";
+const fixture=()=>({schema_version:"1.0",source:"chatgpt_prescription",prescription_id:uid,revision:1,title:"Ficha sintética",notes:null,workouts:[{name:"Treino A",objective:"Força",days_of_week:[1,3],estimated_duration_minutes:50,notes:null,exercises:[{exercise_id:null,exercise_name:"Supino reto",sets:4,reps_min:8,reps_max:10,weight_kg:null,rest_seconds:120,notes:null},{exercise_id:null,exercise_name:"Elevação lateral",sets:3,reps_min:12,reps_max:15,weight_kg:5.5,rest_seconds:60,notes:null}]}]});
+const parse=x=>parsePrescription(JSON.stringify(x));
+test("preserves individual parameters and unknown load",()=>{const p=parse(fixture());assert.equal(p.workouts[0].exercises[0].weight_kg,null);assert.equal(p.workouts[0].exercises[1].rest_seconds,60);assert.equal(p.workouts[0].exercises[1].weight_kg,5.5)});
+test("rejects unknown properties, identity and execution claims",()=>{for(const k of ["user_id","status","is_prescribed","test","__proto__"]){const p=fixture();Object.defineProperty(p,k,{value:true,enumerable:true});assert.throws(()=>parse(p))}});
+test("rejects malformed and oversized input",()=>{assert.throws(()=>parsePrescription("no json"));assert.throws(()=>parsePrescription(" ".repeat(131073)))});
+test("rejects inverted ranges, fractional sets, string weights, invalid days",()=>{for(const [k,v] of [["reps_max",2],["sets",1.5],["weight_kg","5"],["weight_kg",1.234],["rest_seconds",0]]){const p=fixture();p.workouts[0].exercises[0][k]=v;assert.throws(()=>parse(p))}const p=fixture();p.workouts[0].days_of_week=[1,1];assert.throws(()=>parse(p))});
+test("rejects duplicate workout names",()=>{const p=fixture();p.workouts.push({...p.workouts[0],name:" treino a "});assert.throws(()=>parse(p))});
+const row={id:eid,name:"Supino Reto",is_system:true,user_id:null,exercise_type:"strength",archived_at:null};
+test("matches only exact normalized catalog name",()=>{const e=fixture().workouts[0].exercises[0];assert.deepEqual(resolveExercise(e,[row],uid),{status:"matched",id:eid});assert.equal(resolveExercise({...e,exercise_name:"Supino"},[row],uid).reason,"not_found")});
+test("rejects foreign, archived and non-strength catalog entries",()=>{const e=fixture().workouts[0].exercises[0];for(const x of [{...row,is_system:false,user_id:eid},{...row,archived_at:"2026-01-01"},{...row,exercise_type:"cardio"}])assert.equal(resolveExercise(e,[x],uid).status,"review_required")});
+test("ambiguity and mismatched explicit ids require approval",()=>{const e=fixture().workouts[0].exercises[0];assert.equal(resolveExercise(e,[row,{...row,id:uid}],uid).reason,"ambiguous");assert.equal(resolveExercise({...e,exercise_id:eid,exercise_name:"Remada"},[row],uid).reason,"id_or_name_mismatch")});

@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "feature/training-data-integration": false
+      "feature/training-data-integration": false,
+      "feature/chatgpt-prescriptions": false
     }
   }
 }
