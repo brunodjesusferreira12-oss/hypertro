@@ -1,11 +1,11 @@
 import "server-only";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
-import {getTrainingExportConfig,getTrainingExportPilot} from "./config";
+import {getTrainingExportConfig,getTrainingExportPilot,getTrainingExportConfigIssues} from "./config";
 import {makeExportPayload} from "./contract.mjs";
 import {sendTrainingExport} from "./transport";
 
-export type TrainingExportState={enabled:boolean;available:boolean;sent:number;pending:number;failed:number;cancelled:number;lastSync:string|null;lastError:string|null;historyRequested:boolean};
+export type TrainingExportState={enabled:boolean;available:boolean;sent:number;pending:number;failed:number;cancelled:number;lastSync:string|null;lastError:string|null;historyRequested:boolean;configIssues:string[]};
 function serverClient(){
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -24,7 +24,8 @@ export async function getOwnTrainingExportState():Promise<TrainingExportState|nu
     const {data,error}=await serverClient().rpc("training_export_status_v1",{p_owner:owner});
     const r=Array.isArray(data)?data[0]:null;
     if(error||!r)return null;
-    return {enabled:r.enabled===true,available:!!getTrainingExportConfig(),sent:Number(r.sent),pending:Number(r.pending),failed:Number(r.failed),cancelled:Number(r.cancelled),lastSync:r.last_sync??null,lastError:r.last_error??null,historyRequested:r.history_requested===true};
+    const configIssues=getTrainingExportConfigIssues();
+    return {enabled:r.enabled===true,available:configIssues.length===0,configIssues,sent:Number(r.sent),pending:Number(r.pending),failed:Number(r.failed),cancelled:Number(r.cancelled),lastSync:r.last_sync??null,lastError:r.last_error??null,historyRequested:r.history_requested===true};
   }catch{return null}
 }
 export async function setOwnTrainingExportConsent(enabled:boolean){
