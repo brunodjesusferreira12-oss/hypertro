@@ -76,9 +76,12 @@ function doGet() {
 // is written to the real folder. Follow only Google's ContentService GET redirect.
 function verificarReceptorHypertro(){
   var props=PropertiesService.getScriptProperties(),token=props.getProperty("HYPERTRO_TOKEN");
-  var environment=props.getProperty("HYPERTRO_ENVIRONMENT")||"staging";
-  var url=ScriptApp.getService().getUrl();
-  if(!token||token.length<32||!url||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url))throw Error("receiver_unconfigured");
+  var environment=props.getProperty("HYPERTRO_ENVIRONMENT");
+  var url=props.getProperty("HYPERTRO_EXEC_URL");
+  if(!token||token.length<32)throw Error("HYPERTRO_TOKEN ausente ou com menos de 32 caracteres");
+  if(environment!=="production"&&environment!=="staging")throw Error("HYPERTRO_ENVIRONMENT deve ser production ou staging");
+  if(!props.getProperty("HYPERTRO_FOLDER_ID"))throw Error("HYPERTRO_FOLDER_ID ausente");
+  if(!url||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url))throw Error("HYPERTRO_EXEC_URL ausente ou invalida: use a URL /exec");
   function send(chave,mode){
     var res=UrlFetchApp.fetch(url,{method:"post",contentType:"application/json",
       payload:JSON.stringify({token:chave,environment:mode,action:"verify"}),
