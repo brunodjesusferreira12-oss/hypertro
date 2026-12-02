@@ -9,13 +9,13 @@ begin
   if has_column_privilege('authenticated','public.connected_accounts','access_token','SELECT')
     or has_column_privilege('authenticated','public.connected_accounts','refresh_token','SELECT')
     or has_column_privilege('authenticated','public.connected_accounts','provider_data','SELECT')
-    or has_column_privilege('anon','public.connected_accounts','access_token','SELECT')
+    or has_any_column_privilege('anon','public.connected_accounts','SELECT')
     or has_column_privilege('anon','public.connected_accounts','refresh_token','SELECT')
-    or has_table_privilege('authenticated','public.connected_accounts','INSERT')
-    or has_table_privilege('authenticated','public.connected_accounts','UPDATE')
+    or has_any_column_privilege('authenticated','public.connected_accounts','INSERT')
+    or has_any_column_privilege('authenticated','public.connected_accounts','UPDATE')
     or has_table_privilege('authenticated','public.connected_accounts','DELETE')
-    or has_table_privilege('anon','public.connected_accounts','INSERT')
-    or has_table_privilege('anon','public.connected_accounts','UPDATE')
+    or has_any_column_privilege('anon','public.connected_accounts','INSERT')
+    or has_any_column_privilege('anon','public.connected_accounts','UPDATE')
     or has_table_privilege('anon','public.connected_accounts','DELETE') then
     raise exception 'Unexpected inherited or column grant; review ACL before applying';
   end if;

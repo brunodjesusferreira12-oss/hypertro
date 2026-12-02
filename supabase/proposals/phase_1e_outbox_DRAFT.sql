@@ -52,10 +52,11 @@ begin
     revoked_at=case when p_enabled then null else now() end,
     history_requested=case when p_enabled then history_requested else false end where user_id=p_owner;
   if not p_enabled then
-    update public.training_export_attempts a set ended_at=now(),outcome='cancelled',error_code='consent_revoked'
-      from public.training_export_jobs j where j.id=a.job_id and j.user_id=p_owner and a.ended_at is null;
+    -- Lock jobs before their attempts, matching finish/claim lock ordering.
     update public.training_export_jobs set status='cancelled',lease_id=null,lease_until=null,last_error='consent_revoked'
       where user_id=p_owner and status in ('pending','processing','failed');
+    update public.training_export_attempts a set ended_at=now(),outcome='cancelled',error_code='consent_revoked'
+      from public.training_export_jobs j where j.id=a.job_id and j.user_id=p_owner and j.status='cancelled' and a.ended_at is null;
   end if;
 end $$;
 
