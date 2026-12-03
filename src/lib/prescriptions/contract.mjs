@@ -20,9 +20,15 @@ export function parsePrescription(raw){
   const days=list(w.days_of_week,1,7,p+".days").map(v=>integer(v,0,6,p+".days"));
   if(new Set(days).size!==days.length)fail(p+".duplicate_days");
   const exercises=list(w.exercises,1,25,p+".exercises").map((e,j)=>{
-   const q=p+".exercises."+j;object(e,["exercise_id","exercise_name","sets","reps_min","reps_max","weight_kg","rest_seconds","notes"],q);
+   const q=p+".exercises."+j;object(e,["exercise_id","exercise_name","sets","reps_min","reps_max","weight_kg","rest_seconds","notes","new_exercise"],q);
    const min=integer(e.reps_min,1,100,q+".reps_min"),max=integer(e.reps_max,min,100,q+".reps_max");
-   return {exercise_id:e.exercise_id==null?null:id(e.exercise_id,q+".exercise_id"),exercise_name:str(e.exercise_name,2,160,q+".exercise_name"),sets:integer(e.sets,1,12,q+".sets"),reps_min:min,reps_max:max,weight_kg:weight(e.weight_kg,q+".weight_kg"),rest_seconds:integer(e.rest_seconds,10,600,q+".rest_seconds"),notes:opt(e.notes,1000,q+".notes")};
+   let proposed;
+   if(e.new_exercise!==undefined){
+    const n=object(e.new_exercise,["exercise_type","primary_muscle","equipment","mechanics","level","description"],q+".new_exercise");
+    if(e.exercise_id!=null||!["strength","functional","cardio"].includes(n.exercise_type)||!["beginner","intermediate","advanced"].includes(n.level))fail(q+".new_exercise");
+    proposed={exercise_type:n.exercise_type,primary_muscle:str(n.primary_muscle,2,100,q+".muscle"),equipment:str(n.equipment,2,100,q+".equipment"),mechanics:str(n.mechanics,2,100,q+".mechanics"),level:n.level,description:opt(n.description,200,q+".description")};
+   }
+   return {exercise_id:e.exercise_id==null?null:id(e.exercise_id,q+".exercise_id"),exercise_name:str(e.exercise_name,2,160,q+".exercise_name"),sets:integer(e.sets,1,12,q+".sets"),reps_min:min,reps_max:max,weight_kg:weight(e.weight_kg,q+".weight_kg"),rest_seconds:integer(e.rest_seconds,10,600,q+".rest_seconds"),notes:opt(e.notes,1000,q+".notes"),...(proposed?{new_exercise:proposed}:{})};
   });
   if(exercises.reduce((n,e)=>n+e.sets,0)>120)fail(p+".total_sets");
   return {name:str(w.name,2,120,p+".name"),objective:opt(w.objective,250,p+".objective"),days_of_week:days,estimated_duration_minutes:integer(w.estimated_duration_minutes,10,300,p+".duration"),notes:opt(w.notes,2000,p+".notes"),exercises};
@@ -32,7 +38,7 @@ export function parsePrescription(raw){
 }
 // Catalog must be loaded on server using authenticated identity, never from the prescription.
 export function resolveExercise(exercise,catalog,owner){
- const allowed=catalog.filter(c=>!c.archived_at&&c.exercise_type==="strength"&&((c.is_system===true&&c.user_id===null)||(c.is_system===false&&c.user_id===owner)));
+ const allowed=catalog.filter(c=>!c.archived_at&&["strength","functional","cardio"].includes(c.exercise_type)&&((c.is_system===true&&c.user_id===null)||(c.is_system===false&&c.user_id===owner)));
  const name=normalizeExerciseName(exercise.exercise_name);
  if(exercise.exercise_id){const hit=allowed.find(c=>c.id===exercise.exercise_id);return hit&&normalizeExerciseName(hit.name)===name?{status:"matched",id:hit.id}:{status:"review_required",reason:"id_or_name_mismatch"}}
  const hits=allowed.filter(c=>normalizeExerciseName(c.name)===name);

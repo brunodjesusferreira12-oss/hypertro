@@ -54,6 +54,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/training-export-integration.sql
           psql -v ON_ERROR_STOP=1 -f supabase/proposals/phase_2_prescription_inbox_DRAFT.sql
           psql -v ON_ERROR_STOP=1 -f supabase/proposals/phase_2_prescription_edit_DRAFT.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/proposals/phase_2_prescription_catalog_extension.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/prescription-integration.sql
   application:
     runs-on: ubuntu-latest

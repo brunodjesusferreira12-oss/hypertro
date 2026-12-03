@@ -33,18 +33,22 @@ export async function reviewOwnPrescriptions(){
  const server=db();
  const {data:rows,error}=await server.from("chatgpt_prescription_inbox").select("id,state,payload").eq("user_id",owner).eq("state","pending").order("received_at",{ascending:false}).limit(50);
  if(error)throw Error("prescription_unavailable");
- const {data:catalog,error:catalogError}=await server.from("exercises").select("id,name,is_system,user_id,exercise_type,archived_at,equipment,primary_muscle").is("archived_at",null).eq("exercise_type","strength").or("is_system.eq.true,user_id.eq."+owner).order("name").limit(1000);
- if(catalogError)throw Error("catalog_unavailable");
- const allowed=(catalog||[]) as CatalogExercise[];
+ const allowed:CatalogExercise[]=[];
+ for(let offset=0;;offset+=500){
+  const {data:catalog,error}=await server.from("exercises").select("id,name,is_system,user_id,exercise_type,archived_at,equipment,primary_muscle").is("archived_at",null).in("exercise_type",["strength","functional","cardio"]).or("and(is_system.eq.true,user_id.is.null),and(is_system.eq.false,user_id.eq."+owner+")").order("id").range(offset,offset+499);
+  if(error)throw Error("catalog_unavailable");
+  allowed.push(...((catalog||[]) as CatalogExercise[]));
+  if(!catalog||catalog.length<500)break;
+ }
  const reviews:Review[]=(rows||[]).map(r=>{
   const payload=parsePrescription(JSON.stringify(r.payload));
-  return {id:r.id,state:r.state,payload,mapping:payload.workouts.map(w=>w.exercises.map(e=>{const m=resolveExercise(e,allowed,owner);return m.status==="matched"?m.id:null}))};
+  return {id:r.id,state:r.state,payload,mapping:payload.workouts.map(w=>w.exercises.map(e=>{const m=resolveExercise(e,allowed,owner);return m.status==="matched"?m.id:m.reason==="not_found"&&e.new_exercise?"create":null}))};
  });
  return {reviews,catalog:allowed.map(({id,name,equipment,primary_muscle})=>({id,name,equipment,primary_muscle}))};
 }
 export async function approveOwnPrescription(id:unknown,mapping:unknown,confirmed:unknown){
  const owner=await ownPilot();if(!owner||confirmed!==true||typeof id!=="string"||!Array.isArray(mapping)||mapping.length>7)return false;
- if(!mapping.every(w=>Array.isArray(w)&&w.length<=25&&w.every(e=>typeof e==="string"&&/^[0-9a-f-]{36}$/i.test(e))))return false;
+ if(!mapping.every(w=>Array.isArray(w)&&w.length<=25&&w.every(e=>typeof e==="string"&&(e==="create"||/^[0-9a-f-]{36}$/i.test(e)))))return false;
  const {data,error}=await db().rpc("approve_chatgpt_prescription_v1",{p_owner:owner,p_inbox:id,p_mapping:mapping});
  return !error&&Array.isArray(data)&&data.length>0;
 }
