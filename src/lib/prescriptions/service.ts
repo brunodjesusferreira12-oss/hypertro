@@ -68,7 +68,17 @@ export async function editOwnImportedWorkout(id:unknown,expected:unknown,rows:un
 }
 
 export async function checkPrescriptionReceiver(){
- const owner=prescriptionOwner();if(!owner)return false;
- const {error}=await db().from("chatgpt_prescription_inbox").select("id").eq("user_id",owner).limit(1);
- return !error;
+ const owner=prescriptionOwner();if(!owner)return "pilot_invalid";
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return "database_config_missing";
+ // Decode only the legacy JWT's non-secret role/ref locally, never expose it.
+ if(key.split(".").length===3){
+  try{const claims=JSON.parse(Buffer.from(key.split(".")[1],"base64url").toString("utf8"));if(claims.role!=="service_role")return "database_key_role_invalid";if(typeof claims.ref==="string"&&new URL(url).hostname!==claims.ref+".supabase.co")return "database_key_project_mismatch"}catch{return "database_key_format_invalid"}
+ }else if(!key.startsWith("sb_secret_"))return "database_key_format_invalid";
+ const {error,status}=await db().from("chatgpt_prescription_inbox").select("id").eq("user_id",owner).limit(1);
+ if(!error)return null;
+ if(status===401)return "database_auth_invalid";
+ if(status===403||error.code==="42501")return "database_permission_denied";
+ if(error.code==="PGRST205"||error.code==="42P01")return "database_table_unavailable";
+ return "database_request_failed";
 }
