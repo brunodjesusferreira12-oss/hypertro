@@ -22,7 +22,7 @@ export async function receiveForConfiguredPilot(raw:string){
  const payload=parsePrescription(raw);
  const {data,error}=await db().rpc("receive_chatgpt_prescription_v1",{p_owner:owner,p_payload:payload});
  if(error||typeof data!=="string")throw Error("prescription_rejected");
- return data;
+ return {inbox_id:data,prescription_id:payload.prescription_id,revision:payload.revision};
 }
 export async function receiveOwnPrescription(raw:unknown){
  if(typeof raw!=="string"||!await ownPilot())return false;
@@ -65,4 +65,10 @@ export async function isOwnImportedWorkout(id:string){
 export async function editOwnImportedWorkout(id:unknown,expected:unknown,rows:unknown){
  const owner=await ownPilot();if(!owner||typeof id!=="string"||typeof expected!=="string"||!Array.isArray(rows)||rows.length<1||rows.length>25)return false;
  const {data,error}=await db().rpc("edit_chatgpt_workout_v1",{p_owner:owner,p_workout:id,p_expected:expected,p_rows:rows});return !error&&data===true;
+}
+
+export async function checkPrescriptionReceiver(){
+ const owner=prescriptionOwner();if(!owner)return false;
+ const {error}=await db().from("chatgpt_prescription_inbox").select("id").eq("user_id",owner).limit(1);
+ return !error;
 }

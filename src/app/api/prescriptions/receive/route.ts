@@ -1,6 +1,6 @@
 import {timingSafeEqual} from "node:crypto";
 import {NextResponse} from "next/server";
-import {prescriptionOwner,receiveForConfiguredPilot} from "@/lib/prescriptions/service";
+import {prescriptionOwner,receiveForConfiguredPilot,checkPrescriptionReceiver} from "@/lib/prescriptions/service";
 export const runtime="nodejs";
 export const maxDuration=15;
 export async function POST(request:Request){
@@ -10,11 +10,15 @@ export async function POST(request:Request){
  if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return NextResponse.json({ok:false},{status:401});
  const environment=process.env.VERCEL_ENV==="production"?"production":"staging";
  if(request.headers.get("x-hypertro-environment")!==environment)return NextResponse.json({ok:false},{status:403});
+ if(request.headers.get("x-hypertro-check")==="1"){
+  try{if(await checkPrescriptionReceiver())return NextResponse.json({ok:true,ready:true,environment})}catch{}
+  return NextResponse.json({ok:false},{status:503});
+ }
  if(!request.body)return NextResponse.json({ok:false},{status:400});
  const reader=request.body.getReader(),chunks:Uint8Array[]=[];let length=0;
  try{
   while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>131072){await reader.cancel();return NextResponse.json({ok:false},{status:413})}chunks.push(value)}
-  const raw=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));const inboxId=await receiveForConfiguredPilot(raw);
-  return NextResponse.json({ok:true,inbox_id:inboxId});
+  const raw=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));const ack=await receiveForConfiguredPilot(raw);
+  return NextResponse.json({ok:true,...ack});
  }catch{return NextResponse.json({ok:false},{status:422})}
 }
