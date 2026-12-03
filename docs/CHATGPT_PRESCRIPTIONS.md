@@ -9,3 +9,6 @@ Advanced techniques, warmup prescriptions, RIR/RPE and periodization are not sup
 
 ## Phase 2.2 database candidate
 Private inbox, immutable receipt payload, owner-scoped revision idempotency, explicit review mapping, atomic creation of native workouts and workout_exercises, no trainer attribution. Only service role executes RPCs; a future authenticated server action must verify the pilot and user intent. Original exercise IDs preserve the media. Older pending revisions cannot be approved after a newer revision. Existing imported revision cannot be overwritten. No live deployment.
+
+## Review and ingress candidate
+Set PRESCRIPTION_IMPORT_ENABLED=true and distinct PRESCRIPTION_INGRESS_SECRET only in the intended isolated environment. Server checks authenticated pilot for review, explicit acknowledgement for approval, and separate bearer/environment headers for ingress. No identity or trainer metadata accepted from JSON. Manual JSON paste is a fallback, not automated delivery. The review UI allows catalog mapping; changes to sets/reps should arrive as a new prescription revision before approval. Existing generic workout editor limitations remain; do not use its bulk parameters on imported heterogeneous workouts until fixed.

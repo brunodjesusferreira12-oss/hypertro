@@ -1,0 +1,20 @@
+import {timingSafeEqual} from "node:crypto";
+import {NextResponse} from "next/server";
+import {prescriptionOwner,receiveForConfiguredPilot} from "@/lib/prescriptions/service";
+export const runtime="nodejs";
+export const maxDuration=15;
+export async function POST(request:Request){
+ const secret=process.env.PRESCRIPTION_INGRESS_SECRET||"";
+ if(!prescriptionOwner()||secret.length<32||secret===process.env.TRAINING_EXPORT_SECRET||secret===process.env.TRAINING_EXPORT_WORKER_SECRET)return NextResponse.json({ok:false},{status:503});
+ const expected=Buffer.from("Bearer "+secret),actual=Buffer.from(request.headers.get("authorization")||"");
+ if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return NextResponse.json({ok:false},{status:401});
+ const environment=process.env.VERCEL_ENV==="production"?"production":"staging";
+ if(request.headers.get("x-hypertro-environment")!==environment)return NextResponse.json({ok:false},{status:403});
+ if(!request.body)return NextResponse.json({ok:false},{status:400});
+ const reader=request.body.getReader(),chunks:Uint8Array[]=[];let length=0;
+ try{
+  while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>131072){await reader.cancel();return NextResponse.json({ok:false},{status:413})}chunks.push(value)}
+  const raw=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));const inboxId=await receiveForConfiguredPilot(raw);
+  return NextResponse.json({ok:true,inbox_id:inboxId});
+ }catch{return NextResponse.json({ok:false},{status:422})}
+}

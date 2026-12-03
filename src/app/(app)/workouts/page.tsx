@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { WorkoutList } from "@/components/workouts/workout-list";
 import { Button } from "@/components/ui";
 import { getAuthenticatedUser, getWorkouts } from "@/lib/data";
+import { prescriptionOwner } from "@/lib/prescriptions/service";
 
 export default async function WorkoutsPage() {
   const user = await getAuthenticatedUser();
@@ -24,6 +25,7 @@ export default async function WorkoutsPage() {
           </Button>
         </Link>
       </header>
+      {user.id===prescriptionOwner() && <Link href="/workouts/prescriptions"><Button variant="secondary" className="w-full">Prescrições ChatGPT</Button></Link>}
       <WorkoutList workouts={workouts} />
     </div>
   );
