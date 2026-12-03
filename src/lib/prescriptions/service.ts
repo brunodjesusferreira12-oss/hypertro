@@ -52,3 +52,17 @@ export async function rejectOwnPrescription(id:unknown){
  const owner=await ownPilot();if(!owner||typeof id!=="string")return false;
  const {data,error}=await db().rpc("reject_chatgpt_prescription_v1",{p_owner:owner,p_inbox:id});return !error&&data===true;
 }
+
+export async function isOwnImportedWorkout(id:string){
+ // Check provenance even when ingress is disabled, for the configured pilot.
+ const pilot=getTrainingExportPilot();if(!pilot)return false;
+ const session=await createClient();const {data:{user},error:authError}=await session.auth.getUser();
+ if(authError||!user)throw Error("authentication_required");if(user.id!==pilot)return false;
+ const {data,error}=await db().from("chatgpt_prescription_inbox").select("id").eq("user_id",user.id).eq("state","imported").contains("imported_workout_ids",[id]).limit(1);
+ if(error)throw Error("prescription_provenance_unavailable");
+ return !!data?.length;
+}
+export async function editOwnImportedWorkout(id:unknown,expected:unknown,rows:unknown){
+ const owner=await ownPilot();if(!owner||typeof id!=="string"||typeof expected!=="string"||!Array.isArray(rows)||rows.length<1||rows.length>25)return false;
+ const {data,error}=await db().rpc("edit_chatgpt_workout_v1",{p_owner:owner,p_workout:id,p_expected:expected,p_rows:rows});return !error&&data===true;
+}

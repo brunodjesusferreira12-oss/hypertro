@@ -26,6 +26,7 @@ import { exportWorkoutSessionToStrava, type StravaExportResult } from "@/lib/str
 import { splitTextList } from "@/lib/utils";
 import { deleteOwnStravaAccount } from "@/lib/strava-account-store";
 import { persistOwnWorkoutCompletion } from "@/lib/workout-completion-store";
+import {isOwnImportedWorkout} from "@/lib/prescriptions/service";
 import {processOwnCompletedWorkout} from "@/lib/training-export/service";
 
 export type ActionResult = {
@@ -255,6 +256,7 @@ export async function updateWorkoutAction(id: string, input: WorkoutInput): Prom
   const { supabase, user, error } = await getSessionContext();
   if (error || !user) return error;
 
+  try{if(await isOwnImportedWorkout(id))return {ok:false,message:"Use a edição individual da ficha ChatGPT."}}catch{return {ok:false,message:"Não foi possível verificar a origem da ficha."}}
   const values = parsed.data;
   const accessible = await ensureAccessibleExerciseIds(supabase, user.id, values.exercise_ids);
   if (!accessible.ok) return { ok: false, message: accessible.message };
